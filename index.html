@@ -124,7 +124,7 @@ ol.flow{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;padding:0;margin:1
 @media(max-width:700px){
   header{gap:10px;padding:10px 14px}
   .step{min-height:100svh}
-  .step,.step.r{padding-top:44svh}
+  .step,.step.r{padding-top:50svh}
   .hero{padding-top:38svh;padding-bottom:9svh}
   .hero p{font-size:16px}
   .card{border-radius:18px;background:linear-gradient(160deg,rgba(40,12,26,.93),rgba(20,6,13,.9))}
@@ -363,7 +363,9 @@ document.getElementById("bEN").addEventListener("click",()=>setLang("en"));
 
 /* ============ SCROLL ============ */
 let centers=[], prog=0, active=0;
-function measure(){ centers=[...main.querySelectorAll(".step")].map(el=>el.offsetTop+el.offsetHeight/2-innerHeight/2); }
+// ordinateur : une étape est « atteinte » quand sa carte est au centre de l'écran.
+// téléphone : quand le haut de l'étape arrive en haut de l'écran, c'est-à-dire quand la fenêtre 3D (au-dessus de la carte) est dégagée.
+function measure(){ const sm=innerWidth<700; centers=[...main.querySelectorAll(".step")].map(el=> sm ? el.offsetTop : el.offsetTop+el.offsetHeight/2-innerHeight/2); }
 function onScroll(){
   const y=scrollY, n=centers.length; if(!n) return;
   let i=0; while(i<n-1 && y>centers[i+1]) i++;
@@ -399,7 +401,7 @@ try{
   renderer.toneMappingExposure=1.15;
   renderer.setClearColor(0x14060d,1);
   const C=h=>new THREE.Color(h).convertSRGBToLinear();   // couleurs écrites en sRGB, converties pour le rendu physique
-  const scene=new THREE.Scene(), FD=.02;
+  const scene=new THREE.Scene(), FD=small()?.013:.02;   // brouillard plus léger sur téléphone (caméra plus éloignée)
   scene.fog=new THREE.FogExp2(0x14060d,FD);              // le brouillard s'applique après l'encodage : même teinte que le fond
   const cam=new THREE.PerspectiveCamera(50,1,.1,400);
 
@@ -692,7 +694,8 @@ void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),pw);gl_FragColo
 
   /* --- caméra : l'objet se place du côté opposé à la carte --- */
   const camFor=i=>{const s=SECTIONS[i], sm=small(), side = s.hero?0:(i%2?1:-1); // -1 carte à droite → objet à gauche
-    const shift = sm?0:side*7.5, lift = sm?3.2:0, dist = sm?24:19;
+    // téléphone : écran étroit, on recule la caméra pour que l'objet tienne en largeur ; il est remonté dans la fenêtre du haut par setViewOffset (voir size)
+    const shift = sm?0:side*7.5, lift = 0, dist = sm?34:19;
     return {pos:P[i].clone().add(new THREE.Vector3(-shift,lift+1.2,dist)), look:P[i].clone().add(new THREE.Vector3(-shift,lift,0))};};
   const cur={pos:camFor(0).pos.clone(),look:camFor(0).look.clone()};
   const mouse={x:0,y:0};
@@ -701,7 +704,10 @@ void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),pw);gl_FragColo
   let lastW=0,lastH=0;
   const size=(force)=>{const w=innerWidth,h=canvas.clientHeight||innerHeight;
     if(force!==true && w===lastW && Math.abs(h-lastH)<lastH*.15) return; lastW=w;lastH=h;
-    renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();};
+    renderer.setSize(w,h,false);cam.aspect=w/h;
+    // téléphone : le centre de la scène est affiché à ~22 % du haut de l'écran, dans l'espace libre au-dessus des cartes
+    if(w<700) cam.setViewOffset(w,h,0,h*0.28,w,h); else cam.clearViewOffset();
+    cam.updateProjectionMatrix();};
   size(true); addEventListener("resize",size);
   // qualité adaptative : si l'appareil peine (< ~38 images/s), on baisse la résolution par paliers
   let pr=renderer.getPixelRatio(), qAcc=0, qN=0; const prMin=small()?.7:1;
