@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EPS de Porphyridium</title>
+<meta name="description" content="Valoriser le lactosérum avec la microalgue Porphyridium purpureum pour produire des exopolysaccharides sulfatés contre les bactériophages laitiers.">
+<meta name="theme-color" content="#14060d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: curious, scientific, warm — a student team telling its lab story to a teacher and to companies.
+   IDEA: a dive — the scroll is a descent through red seawater, from a cloud of cells to molecules, flasks and results.
+   PICTURE: one continuous Three.js scene; each chapter is a station the camera swims to.
+   COLOUR and TYPE: deep wine water #14060d, phycoerythrin red #e0315a, sulfate yellow #ffd23f; Unbounded titles, Instrument Sans text.
+   LAYOUT: fixed 3D background, glass cards alternating sides, a dot rail to jump chapters, stacked at the bottom on phones. */
+:root{color-scheme:dark;--bg:#14060d;--ink:#f6e9ee;--mute:#c9aab6;--red:#e0315a;--rose:#ff8fab;--yel:#ffd23f;--glass:rgba(26,8,17,.74);--line:rgba(255,200,220,.14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+body.nogl{background:radial-gradient(120% 80% at 70% 20%,#4a0f24,#14060d 70%) fixed}
+#gl{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;min-height:100vh;display:block;z-index:0}
+header{position:fixed;inset:0 0 auto;z-index:9;display:flex;align-items:center;gap:16px;padding:12px max(4vw,16px);background:linear-gradient(#14060dee,#14060d00)}
+.brand{font:700 15px/1.1 Unbounded,sans-serif;color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand i{font-style:italic;font-weight:500;color:var(--rose)}
+nav.scroll{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav.scroll a{flex:none;color:var(--mute);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:99px}
+nav.scroll a.on,nav.scroll a:hover{color:var(--ink);background:rgba(224,49,90,.22)}
+.lang{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;flex:none}
+.lang button{font:600 14px "Instrument Sans";color:var(--mute);background:none;border:0;padding:0 14px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--red);color:#fff}
+button:focus-visible,a:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+.bar{position:fixed;top:0;left:0;height:3px;background:var(--yel);z-index:6;width:0}
+.rail{position:fixed;right:max(1.6vw,10px);top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:10px}
+.rail a{display:block;width:12px;height:12px;border-radius:50%;border:2px solid var(--rose);opacity:.55}
+.rail a.on{background:var(--yel);border-color:var(--yel);opacity:1}
+main{position:relative;z-index:2}
+.step{min-height:100vh;display:flex;align-items:center;padding:96px max(6vw,20px) 64px}
+.step.r{justify-content:flex-end}
+.card{width:min(500px,100%);background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:20px;padding:clamp(22px,3vw,34px);box-shadow:0 30px 80px #0008}
+.card a{color:var(--rose)}
+.kick{color:var(--rose);font-weight:600;font-size:14px;margin:0 0 6px}
+h1,h2{font-family:Unbounded,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 14px}
+h1{font-size:clamp(34px,6vw,64px);font-weight:700;max-width:13ch}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:700}
+p{margin:0 0 12px;max-width:62ch}
+.hero{align-items:flex-end;padding-bottom:12vh}
+.hero>div{max-width:620px;padding:28px;margin:-28px;border-radius:28px;background:radial-gradient(closest-side,#14060de6,#14060db0 70%,#14060d00);text-shadow:0 2px 12px #14060d}
+.hero p{font-size:17px;color:var(--mute)}
+.hero em{font-style:italic;color:var(--ink)}
+.cue{display:inline-flex;align-items:center;gap:10px;margin-top:18px;color:var(--yel);font-weight:600;text-decoration:none;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;padding:0;list-style:none}
+.chips li{font-size:14px;padding:6px 12px;border-radius:99px;background:rgba(224,49,90,.16);border:1px solid rgba(224,49,90,.4)}
+ul.pts{padding-left:18px;margin:8px 0 12px}ul.pts li{margin:4px 0}
+.st{display:inline-block;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;margin-bottom:12px;white-space:nowrap}
+.st.done{background:var(--yel);color:#2a1a00}.st.plan{background:var(--red);color:#fff}.st.todo{background:rgba(255,255,255,.1);color:var(--mute);border:1px dashed var(--mute)}
+.note{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
+.empty{border:1px dashed var(--mute);border-radius:14px;padding:18px;color:var(--mute);margin:10px 0}
+.tl{list-style:none;padding:0;margin:12px 0;position:relative}
+.tl li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid var(--line)}
+.tl .dot{width:14px;height:14px;border-radius:50%;margin-top:5px;background:#5a3a48}
+.tl .done .dot{background:var(--yel);box-shadow:0 0 12px var(--yel)}.tl .plan .dot{background:var(--red)}
+.tl small{display:block;color:var(--mute);font-size:13px}
+.meter{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:8px 0 4px}.meter b{display:block;height:100%;background:var(--yel)}
+.swot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.swot .q{border-radius:12px;padding:12px;background:rgba(255,255,255,.05);border-top:3px solid var(--yel)}.swot .q1{border-color:#8a6a78}.swot .q2{border-color:var(--rose)}.swot .q3{border-color:var(--red)}
+.swot ul{margin:6px 0 0;padding-left:16px;font-size:14px}.swot li{margin:3px 0}
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.team div{background:rgba(255,255,255,.05);border-radius:12px;padding:12px}
+.team strong{display:block}.team span{font-size:13px;color:var(--mute)}
+table.tab{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+.tab th,.tab td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.tab th{color:var(--mute);font-weight:600;font-size:13px}
+.tab td:last-child,.tab th:last-child{text-align:right;padding-left:12px}
+.tab td:last-child{white-space:nowrap;color:var(--yel);font-weight:600}
+ol.refs{margin:10px 0;padding-left:22px;font-size:14px}
+.refs li{margin:0 0 10px}.refs li::marker{color:var(--rose);font-weight:600}
+.refs small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+figure.ph{margin:14px 0}figure.ph img{width:100%;height:auto;border-radius:12px;display:block;border:1px solid var(--line)}
+figure.ph figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+footer{position:relative;z-index:2;padding:28px max(6vw,20px);color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;background:linear-gradient(#14060d00,#14060d)}
+/* --- version présentation : finitions --- */
+.num{font:700 12px Unbounded,sans-serif;color:var(--yel);margin-right:10px;letter-spacing:.04em}
+.hl{background:linear-gradient(100deg,var(--rose),var(--yel));-webkit-background-clip:text;background-clip:text;color:transparent}
+ol.flow{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;padding:0;margin:18px 0 0;font-size:14px;font-weight:600}
+.flow li{display:flex;align-items:center;color:var(--ink)}
+.flow li:not(:last-child)::after{content:"→";color:var(--yel);margin:0 10px}
+.flow li:last-child{color:var(--yel)}
+.card{background:linear-gradient(160deg,rgba(44,13,28,.8),rgba(20,6,13,.74));box-shadow:0 30px 80px #0009,inset 0 1px 0 rgba(255,220,235,.14)}
+.fx{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(130% 100% at 50% 40%,transparent 55%,rgba(8,2,5,.7) 100%)}
+.fx::after{content:"";position:absolute;inset:0;opacity:.08;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#load{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg);transition:opacity .8s ease,visibility .8s}
+#load.off{opacity:0;visibility:hidden}
+#load div{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8fab,#c4183f 55%,#5a0a20);box-shadow:0 0 0 10px rgba(224,49,90,.12),0 0 40px #e0315a88;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(.86);box-shadow:0 0 0 18px rgba(224,49,90,.05),0 0 60px #e0315a55}}
+.tab.pat td:first-child{white-space:nowrap;color:var(--yel);font-weight:600;font-size:12.5px;padding-right:12px;text-align:left}
+.tab.pat td:last-child{white-space:normal;color:var(--ink);font-weight:400;text-align:left;padding-left:0}
+.tab.pat th:last-child{text-align:left;padding-left:0}
+.tabwrap{overflow-x:auto}
+.entries{display:grid;gap:14px;margin:12px 0}
+.entry{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.entry h3{font:700 16px/1.25 Unbounded,sans-serif;margin:0 0 6px;text-wrap:balance}
+.entry .date{font-size:12px;color:var(--yel);font-weight:600;margin:0 0 4px}
+.entry p{font-size:14px}
+.upd{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:5px 12px;margin:0 8px 14px 0;background:rgba(20,6,13,.55)}
+.upd b{width:8px;height:8px;border-radius:50%;background:var(--yel);box-shadow:0 0 10px var(--yel)}
+.news{display:inline-block;margin:0 0 14px;font-size:13px;font-weight:600;color:#2a1a00;background:var(--yel);border-radius:99px;padding:6px 12px;text-decoration:none}
+.thanks{font:700 clamp(20px,2.4vw,26px)/1.2 Unbounded,sans-serif;margin:18px 0 6px}
+@media(max-width:1440px){nav.scroll{display:none}.lang{margin-left:auto}}
+@media(max-width:700px){.step,.step.r{justify-content:center;align-items:flex-end;padding:44vh 14px 40px}.hero{padding-top:40vh}.rail{display:none}.card{padding:22px}.team,.swot{grid-template-columns:minmax(0,1fr)}.tab td:last-child{white-space:normal}}
+/* --- téléphone --- */
+.lang button{min-height:44px}
+.menu-btn{display:none;align-items:center;gap:10px;font:600 14px "Instrument Sans",sans-serif;color:var(--ink);background:rgba(224,49,90,.18);border:1px solid var(--line);border-radius:99px;padding:0 16px;min-height:44px;min-width:44px;justify-content:center;cursor:pointer;flex:none}
+.menu-btn .ic{display:block;width:16px;height:2px;background:currentColor;box-shadow:0 -5px 0 currentColor,0 5px 0 currentColor}
+.menu-btn[aria-expanded=true] .ic{box-shadow:none;transform:rotate(45deg);background:linear-gradient(currentColor,currentColor) center/2px 16px no-repeat,linear-gradient(currentColor,currentColor) center/16px 2px no-repeat;width:16px;height:16px}
+#menu{position:fixed;inset:0;z-index:8;background:rgba(14,4,9,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:84px max(6vw,20px) 32px;overflow-y:auto;overscroll-behavior:contain}
+#menu ol{list-style:none;margin:0 auto;padding:0;max-width:520px}
+#menu a{display:flex;gap:14px;align-items:baseline;padding:13px 4px;color:var(--ink);text-decoration:none;font:600 17px/1.25 Unbounded,sans-serif;border-bottom:1px solid var(--line)}
+#menu a.on{color:var(--yel)}
+#menu .num{flex:none;width:2.4em;margin:0;font-variant-numeric:tabular-nums}
+.refs{overflow-wrap:anywhere}
+@media(max-width:1440px){.menu-btn{display:inline-flex}}
+@media(max-width:700px){
+  header{gap:10px;padding:10px 14px}
+  .step{min-height:100svh}
+  .step,.step.r{padding-top:44svh}
+  .hero{padding-top:38svh;padding-bottom:9svh}
+  .hero p{font-size:16px}
+  .card{border-radius:18px;background:linear-gradient(160deg,rgba(40,12,26,.93),rgba(20,6,13,.9))}
+  .tab.pat thead{display:none}
+  .tab.pat tr{display:block;padding:9px 0;border-bottom:1px solid var(--line)}
+  .tab.pat td{display:block;border:0;padding:1px 0}
+  .tab.pat td:first-child{white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:480px){.brand{font-size:13px}.menu-btn{padding:0}.menu-btn .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#load div{animation:none}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="fx" aria-hidden="true"></div>
+<div id="load" aria-hidden="true"><div></div></div>
+<header>
+  <a class="brand" href="#accueil">EPS <i>Porphyridium</i></a>
+  <nav class="scroll" id="nav"></nav>
+  <div class="lang" role="group" aria-label="Langue / Language">
+    <button id="bFR" aria-pressed="true">FR</button><button id="bEN" aria-pressed="false">EN</button>
+  </div>
+  <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu"><span class="ic" aria-hidden="true"></span><span class="t">Sommaire</span></button>
+</header>
+<nav id="menu" hidden aria-label="Sommaire"><ol id="menuList"></ol></nav>
+<div class="rail" id="rail"></div>
+<main id="main"><noscript><section class="step"><div class="card"><h2>Valorisation du lactosérum par Porphyridium purpureum</h2><p>Activez JavaScript pour voir le site.</p></div></section></noscript></main>
+<footer id="foot"></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* ============ CONTENU À MODIFIER ============
+   Tout le texte du site est ici. status : "done" (fait), "plan" (prévu), "todo" (à faire).
+   Photos : dans une section, ajouter par exemple
+     photos:[{src:"photos/culture-j1.jpg", alt:{fr:"…",en:"…"}, caption:{fr:"…",en:"…"}}]
+   (fichier image posé à côté de index.html, ou data URI base64). */
+const SITE = {
+  updated: "28/11/2026",
+  team: [
+    {name:"Meven Fichou", role:{fr:"Étudiant, BUT Génie biologique SAB",en:"Student, BUT Biological Engineering"}},
+    {name:"Calvin Stéphan", role:{fr:"Étudiant, BUT Génie biologique SAB",en:"Student, BUT Biological Engineering"}},
+    {name:"Jorrys Mathon-Garnier", role:{fr:"Étudiant, BUT Génie biologique SAB",en:"Student, BUT Biological Engineering"}}
+  ],
+  tutor: {fr:"Encadrante : Christine Pissavin", en:"Supervisor: Christine Pissavin"},
+  contact: "",   // adresse e-mail affichée dans la section Équipe (lien cliquable)
+  news: null,    // bandeau « Nouveau » en haut de l'accueil, ex. {text:{fr:"Nouveau : premiers résultats",en:"New: first results"}, href:"#resultats"}
+  journal: [
+    {when:{fr:"Période 1",en:"Period 1"}, what:{fr:"Rapport : contexte, bibliographie, veille technologique, SMART et SWOT",en:"Report: context, literature, technology watch, SMART and SWOT"}, status:"done"},
+    {when:{fr:"Période 2",en:"Period 2"}, what:{fr:"Choix du concept : EPS de Porphyridium purpureum cultivée sur lactosérum",en:"Concept chosen: EPS from Porphyridium purpureum grown on whey"}, status:"done"},
+    {when:{fr:"À dater",en:"Date TBC"}, what:{fr:"Interview d'un professionnel du secteur",en:"Interview with an industry professional"}, status:"plan"},
+    {when:{fr:"À dater",en:"Date TBC"}, what:{fr:"Plan d'expériences et protocoles",en:"Experimental plan and protocols"}, status:"todo"},
+    {when:{fr:"À dater",en:"Date TBC"}, what:{fr:"Poster scientifique FR et EN (Canva)",en:"Scientific poster in FR and EN (Canva)"}, status:"todo"},
+    {when:{fr:"À dater",en:"Date TBC"}, what:{fr:"Culture sur lactosérum et extraction des EPS",en:"Culture on whey and EPS extraction"}, status:"todo"},
+    {when:{fr:"À dater",en:"Date TBC"}, what:{fr:"Dosages et test de l'activité anti-phage",en:"Assays and anti-phage activity test"}, status:"todo"},
+    {when:{fr:"À dater",en:"Date TBC"}, what:{fr:"Résultats et soutenance",en:"Results and final defence"}, status:"todo"}
+  ]
+};
+const ST = {done:{fr:"Fait",en:"Done"}, plan:{fr:"Prévu",en:"Planned"}, todo:{fr:"À faire",en:"To do"}};
+
+const ALL_SECTIONS = [
+ {id:"accueil", nav:{fr:"Accueil",en:"Home"}, hero:true,
+  title:{fr:"Du <span class='hl'>lactosérum</span> aux molécules qui protègent les ferments",en:"From <span class='hl'>whey</span> to molecules that protect dairy starters"},
+  body:{fr:"<p>SAÉ 5.01/6.01 — <em>Valorisation des coproduits laitiers par voie biotechnologique</em>. BUT Génie biologique, parcours Sciences de l'aliment et biotechnologie, IUT de Saint-Brieuc.</p><p>Nous voulons cultiver la microalgue rouge <em>Porphyridium purpureum</em> sur du lactosérum pour produire des <em>exopolysaccharides sulfatés (EPS)</em> capables de protéger les ferments laitiers contre les bactériophages.</p><ol class='flow'><li>Lactosérum</li><li>Microalgue</li><li>EPS sulfatés</li><li>Ferments protégés</li></ol>",
+        en:"<p>SAÉ project 5.01/6.01 — <em>Adding value to dairy by-products through biotechnology</em>. BUT in Biological Engineering, Food Science and Biotechnology track, IUT of Saint-Brieuc.</p><p>We aim to grow the red microalga <em>Porphyridium purpureum</em> on whey to produce <em>sulfated exopolysaccharides (EPS)</em> that could protect dairy starter cultures against bacteriophages.</p><ol class='flow'><li>Whey</li><li>Microalga</li><li>Sulfated EPS</li><li>Protected starters</li></ol>"}},
+ {id:"lactoserum", nav:{fr:"Le lactosérum",en:"Whey"}, kick:{fr:"Le point de départ",en:"Where it starts"},
+  title:{fr:"Le lactosérum, un coproduit à valoriser",en:"Whey, a by-product worth using"},
+  body:{fr:"<p>Quand on fabrique du fromage, il reste le lactosérum : un liquide riche en matière organique, produit en grande quantité et coûteux à traiter.</p><p>Notre idée : s'en servir comme milieu de culture. On évite un milieu synthétique cher et on réduit la charge organique de l'effluent.</p>",
+        en:"<p>Making cheese leaves whey behind: a liquid rich in organic matter, produced in large volumes and costly to treat.</p><p>Our idea: use it as a culture medium. It replaces an expensive synthetic medium and lowers the organic load of the effluent.</p>"},
+  chips:{fr:["Lactosérum de seconde transformation","Double gain : dépollution et production","Fournisseurs proches"],en:["Second-stage whey","Two gains: cleanup and production","Local suppliers"]}},
+ {id:"microalgue", nav:{fr:"La microalgue",en:"The microalga"}, kick:{fr:"Notre organisme",en:"Our organism"},
+  title:{fr:"Une cellule rouge enveloppée de sucres",en:"A red cell wrapped in sugars"},
+  body:{fr:"<p><em>Porphyridium purpureum</em> est une microalgue rouge unicellulaire marine. Sa couleur vient d'un pigment, la phycoérythrine.</p><p>Des travaux montrent qu'elle peut pousser sur des effluents de lactosérum tout en libérant dans son milieu une capsule de polysaccharides : ce sont ces molécules qui nous intéressent.</p>",
+        en:"<p><em>Porphyridium purpureum</em> is a single-celled marine red microalga. Its colour comes from a pigment, phycoerythrin.</p><p>Studies show it can grow on whey effluents while releasing a polysaccharide capsule into its medium: those molecules are what we are after.</p>"},
+  chips:{fr:["Unicellulaire","Algue rouge (Rhodophyta)","Eau salée","Phycoérythrine"],en:["Single-celled","Red alga (Rhodophyta)","Salt water","Phycoerythrin"]},
+  note:{fr:"Dans la scène : la membrane, le chloroplaste en étoile, le pyrénoïde au centre et la capsule d'EPS autour de la cellule (schéma, pas à l'échelle).",en:"In the scene: the membrane, the star-shaped chloroplast, the pyrenoid at the centre and the EPS capsule around the cell (diagram, not to scale)."}},
+ {id:"eps", nav:{fr:"Les EPS",en:"EPS"}, kick:{fr:"La molécule",en:"The molecule"},
+  title:{fr:"Les EPS, longues chaînes de sucres sulfatés",en:"EPS: long chains of sulfated sugars"},
+  body:{fr:"<p>Les EPS sont des biopolymères de grande taille, excrétés hors de la cellule : des chaînes de sucres variés (anneaux roses dans la scène) portant des groupes sulfate (soufre jaune, oxygènes rouges).</p><p>La littérature leur attribue notamment une activité antioxydante et antivirale.</p>",
+        en:"<p>EPS are large biopolymers released outside the cell: chains of various sugars (pink rings in the scene) carrying sulfate groups (yellow sulfur, red oxygens).</p><p>The literature reports antioxidant and antiviral activity in particular.</p>"},
+  note:{fr:"Activités décrites dans la littérature (Maulina et al., 2025), pas encore testées par l'équipe.",en:"Activities reported in the literature (Maulina et al., 2025), not yet tested by the team."}},
+ {id:"phages", nav:{fr:"Les phages",en:"Phages"}, kick:{fr:"Le problème en laiterie",en:"The dairy problem"},
+  title:{fr:"Les phages, ennemis des ferments",en:"Phages, the enemies of starter cultures"},
+  body:{fr:"<p>Les bactériophages sont des virus qui infectent les bactéries. En laiterie, ils s'attaquent aux ferments lactiques : la fermentation ralentit ou s'arrête, et des lots de fromage ou de yaourt sont perdus.</p><p>Les EPS de <em>P. purpureum</em> ont montré une activité contre des bactériophages laitiers (Rwehumbiza et al., 2014). Dans notre veille, nous n'avons trouvé aucun brevet sur cette action anti-phage : c'est là que se place notre projet.</p>",
+        en:"<p>Bacteriophages are viruses that infect bacteria. In dairies they attack lactic starter cultures: fermentation slows or stops, and batches of cheese or yoghurt are lost.</p><p>EPS from <em>P. purpureum</em> have shown activity against dairy bacteriophages (Rwehumbiza et al., 2014). In our patent search we found no patent on this anti-phage action: that is where our project sits.</p>"}},
+ {id:"innovation", nav:{fr:"Innovation",en:"Innovation"}, kick:{fr:"Veille brevets",en:"Patent watch"},
+  title:{fr:"Une place libre dans les brevets",en:"An open spot in the patent landscape"},
+  body:{fr:"<p>Notre veille sur Espacenet a relevé plusieurs brevets sur la production, l'extraction ou l'usage des polysaccharides de <em>Porphyridium</em>. Aucun ne porte sur leur action contre les bactériophages : c'est l'espace d'innovation du projet.</p>",
+        en:"<p>Our Espacenet search found several patents on producing, extracting or using <em>Porphyridium</em> polysaccharides. None covers their action against bacteriophages: that is the project's room for innovation.</p>"},
+  table:{cls:"pat", head:{fr:["Brevet","Objet"],en:["Patent","Subject"]},
+   rows:{fr:[["EP0311496B1 / US4906746A","Production et extraction de polysaccharides de P. cruentum (expiré)"],["US20070166797A1","Composés antiviraux et culture de microalgues pour produire des polysaccharides (publié)"],["US20070191303","Compositions de polysaccharides : production, criblage, formulation (publié)"],["CN121779588A","Extrait d'EPS de Porphyridium, extraction et application (en attente, déposé en 2026)"],["US20240382519","Complexes cuivre monovalent / polysaccharide de Porphyridium (publié)"]],
+         en:[["EP0311496B1 / US4906746A","Production and extraction of P. cruentum polysaccharides (expired)"],["US20070166797A1","Antiviral compounds and microalgae culture to produce polysaccharides (published)"],["US20070191303","Polysaccharide compositions: production, screening, formulation (published)"],["CN121779588A","Porphyridium EPS extract, extraction and use (pending, filed in 2026)"],["US20240382519","Monovalent copper / Porphyridium polysaccharide complexes (published)"]]}},
+  chips:{fr:["0 brevet sur l'action anti-phage"],en:["0 patents on the anti-phage action"]}},
+ {id:"objectifs", nav:{fr:"Objectifs",en:"Goals"}, kick:{fr:"Ce que l'on vise",en:"What we aim for"},
+  title:{fr:"Nos objectifs",en:"Our goals"},
+  body:{fr:"<p>Objectif SMART : cultiver <em>P. purpureum</em> sur du lactosérum de seconde transformation afin de produire des exopolysaccharides.</p>",en:"<p>SMART goal: grow <em>P. purpureum</em> on second-stage whey to produce exopolysaccharides.</p>"},
+  list:{fr:["Produire une biomolécule d'intérêt à partir d'un coproduit","Maîtriser les contraintes métaboliques et nutritionnelles","Optimiser la production des EPS","Valider l'activité anti-phage des EPS"],en:["Produce a valuable biomolecule from a by-product","Manage metabolic and nutritional constraints","Optimise EPS production","Confirm the anti-phage activity of the EPS"]}},
+ {id:"litterature", nav:{fr:"Littérature",en:"Literature"}, kick:{fr:"Ce que l'on sait déjà",en:"What is already known"},
+  title:{fr:"Les repères de la littérature",en:"Benchmarks from the literature"},
+  body:{fr:"<p>Avant de lancer nos cultures, nous avons relevé les conditions et les rendements publiés pour <em>P. purpureum</em>. Ce seront nos points de comparaison.</p>",
+        en:"<p>Before starting our cultures, we collected the conditions and yields published for <em>P. purpureum</em>. They will be our points of comparison.</p>"},
+  table:{head:{fr:["Paramètre","Valeur"],en:["Parameter","Value"]},
+   rows:{fr:[["Irradiance optimale (100 % de la surface éclairée)","120 µE·m⁻²·s⁻¹"],["Température optimale","25 °C"],["NaCl optimal","25 g/L"],["pH favorable aux EPS","8 (alcalin)"],["EPS en régime stationnaire","1,9 mg/mL"],["Productivité volumique","154,1 mg·L⁻¹·j⁻¹"],["Amélioration après optimisation (vs culture standard)","×2,9"],["Biomasse sèche (colonne à bulles, lumière verte)","2,9 g/L"],["EPS en photobioréacteur (lumière verte)","255,6 mg/L"]],
+         en:[["Optimal irradiance (100% of the surface lit)","120 µE·m⁻²·s⁻¹"],["Optimal temperature","25 °C"],["Optimal NaCl","25 g/L"],["pH favouring EPS","8 (alkaline)"],["EPS at steady state","1.9 mg/mL"],["Volumetric productivity","154.1 mg·L⁻¹·d⁻¹"],["Gain after optimisation (vs standard culture)","×2.9"],["Dry biomass (bubble column, green light)","2.9 g/L"],["EPS in photobioreactor (green light)","255.6 mg/L"]]}},
+  note:{fr:"Valeurs publiées par Rwehumbiza et al. (2014) et dans la thèse de V. M. Rwehumbiza (2013). Ce ne sont pas des mesures de l'équipe.",en:"Values published by Rwehumbiza et al. (2014) and in V. M. Rwehumbiza's thesis (2013). They are not measurements made by the team."}},
+ {id:"culture", nav:{fr:"Culture",en:"Culture"}, kick:{fr:"Démarche · étape 1",en:"Approach · step 1"},
+  title:{fr:"Cultiver l'algue sur lactosérum",en:"Growing the alga on whey"},
+  body:{fr:"<p>Faire pousser les cellules en photobioréacteur avec le lactosérum comme milieu. Dans la scène, le milieu jaune pâle rougit à mesure que l'algue se développe.</p><p>Point à lever : <em>P. purpureum</em> utilise mal le lactose, et la composition du lactosérum varie d'un lot à l'autre.</p>",
+        en:"<p>Grow the cells in photobioreactors with whey as the medium. In the scene, the pale yellow medium turns red as the alga grows.</p><p>Hurdle to clear: <em>P. purpureum</em> uses lactose poorly, and whey composition varies from batch to batch.</p>"},
+  chips:{fr:["25 °C","NaCl 25 g/L","pH 8","120 µE m⁻² s⁻¹"],en:["25 °C","NaCl 25 g/L","pH 8","120 µE m⁻² s⁻¹"]},
+  note:{fr:"Conditions optimales repérées dans notre veille bibliographique, à adapter au lactosérum.",en:"Optimal conditions found in our literature watch, to be adapted to whey."}},
+ {id:"extraction", nav:{fr:"Extraction",en:"Extraction"}, kick:{fr:"Démarche · étape 2",en:"Approach · step 2"},
+  title:{fr:"Extraire et purifier les EPS",en:"Extracting and purifying EPS"},
+  body:{fr:"<p>Séparer les cellules du milieu, puis récupérer les polysaccharides libérés.</p>",en:"<p>Separate the cells from the medium, then recover the released polysaccharides.</p>"},
+  list:{fr:["Centrifugation : séparer cellules et surnageant","Précipitation à l'éthanol (piste envisagée)","Dialyse puis séchage (piste envisagée)","Mesure du rendement en EPS"],en:["Centrifugation: separate cells and supernatant","Ethanol precipitation (option considered)","Dialysis then drying (option considered)","Measuring the EPS yield"]}},
+ {id:"analyses", nav:{fr:"Analyses",en:"Analyses"}, kick:{fr:"Démarche · étape 3",en:"Approach · step 3"},
+  title:{fr:"Caractériser et tester contre les phages",en:"Characterising and testing against phages"},
+  body:{fr:"<p>Vérifier ce que l'on a extrait, puis mesurer si les EPS protègent une bactérie lactique d'un phage. Les boîtes de Petri de la scène illustrent l'idée : de moins en moins de plages de lyse quand la dose d'EPS augmente.</p>",en:"<p>Check what we extracted, then measure whether the EPS protect a lactic bacterium from a phage. The Petri dishes in the scene show the idea: fewer and fewer lysis plaques as the EPS dose rises.</p>"},
+  list:{fr:["Dosage des sucres totaux et des sulfates","Test anti-phage sur ferment lactique (plages de lyse, piste envisagée)","Suivi de la dépollution du lactosérum (piste envisagée)"],en:["Total sugar and sulfate assays","Anti-phage test on a lactic starter (plaque assay, option considered)","Tracking whey cleanup (option considered)"]},
+  note:{fr:"Protocoles en cours de validation avec notre encadrante.",en:"Protocols being finalised with our supervisor."}},
+ /* Sections « optional » : invisibles tant que entries est vide, elles apparaissent dès qu'on y ajoute une entrée.
+    Format d'une entrée :
+    {date:"JJ/MM/AAAA", title:{fr:"…",en:"…"}, text:{fr:"…",en:"…"},
+     img:"resultats/courbe.png", alt:{fr:"…",en:"…"}, caption:{fr:"…",en:"…"},
+     table:{head:{fr:[…],en:[…]}, rows:{fr:[[…]],en:[[…]]}}}      (tous les champs sauf title sont facultatifs) */
+ {id:"protocoles", optional:true, nav:{fr:"Protocoles",en:"Protocols"}, kick:{fr:"Au labo",en:"In the lab"},
+  title:{fr:"Plans de manip et schémas",en:"Lab plans and diagrams"},
+  body:{fr:"<p>Nos protocoles et schémas de manip, ajoutés au fur et à mesure qu'ils sont validés.</p>",en:"<p>Our protocols and lab diagrams, added as they are approved.</p>"},
+  entries:[]},
+ {id:"resultats", optional:true, nav:{fr:"Résultats",en:"Results"}, kick:{fr:"Ce que l'on a mesuré",en:"What we measured"},
+  title:{fr:"Résultats",en:"Results"},
+  body:{fr:"<p>Les mesures de l'équipe, ajoutées au fil des manips.</p>",en:"<p>The team's measurements, added as the lab work goes on.</p>"},
+  entries:[]},
+ {id:"avancement", nav:{fr:"Avancement",en:"Progress"}, kick:{fr:"Où en est le projet",en:"Where the project stands"}, progress:true,
+  title:{fr:"Avancement du projet",en:"Project progress"}},
+ {id:"applications", nav:{fr:"Applications",en:"Applications"}, kick:{fr:"Pour l'agroalimentaire",en:"For the food industry"},
+  title:{fr:"Ce que cela pourrait apporter aux laiteries",en:"What it could bring to dairies"},
+  list:{fr:["Protéger les ferments lactiques contre les phages en fromagerie et en yaourterie","Transformer le lactosérum en ressource au lieu d'un déchet","Réduire la charge organique des effluents laitiers","Valoriser la biomasse d'algue restante","Cadre réglementaire à étudier avant tout usage en agroalimentaire"],en:["Protect lactic starters against phages in cheese and yoghurt making","Turn whey into a resource instead of waste","Lower the organic load of dairy effluents","Find a use for the leftover algal biomass","Regulations to study before any food use"]}},
+ {id:"swot", nav:{fr:"SWOT",en:"SWOT"}, kick:{fr:"Notre analyse",en:"Our analysis"},
+  title:{fr:"Atouts et défis du projet",en:"Strengths and challenges"},
+  swot:{fr:[["Forces",["Valorisation d'un déchet","Dépollution du lactosérum et production d'une molécule d'intérêt"]],["Faiblesses",["Mauvaise utilisation du lactose par l'algue","Conditions de croissance à déterminer","Composition variable des lactosérums"]],["Opportunités",["Fournisseurs proches","Crise de l'antibiorésistance","Valorisation de la biomasse résiduelle"]],["Menaces",["Concurrence sur le lactosérum","Autres molécules antimicrobiennes plus faciles à produire"]]],
+        en:[["Strengths",["Uses a waste stream","Cleans up whey and makes a valuable molecule"]],["Weaknesses",["The alga uses lactose poorly","Growth conditions still to define","Whey composition varies"]],["Opportunities",["Local suppliers","Antimicrobial resistance crisis","Use for leftover biomass"]],["Threats",["Competition for whey","Other antimicrobials easier to produce"]]]}},
+ {id:"biblio", nav:{fr:"Bibliographie",en:"References"}, kick:{fr:"Nos sources",en:"Our sources"},
+  title:{fr:"Bibliographie",en:"References"},
+  body:{fr:"<p>Les travaux sur lesquels s'appuie le projet, rassemblés dans notre bibliothèque Zotero.</p>",en:"<p>The work our project builds on, gathered in our Zotero library.</p>"},
+  refs:[
+   {cite:"Rwehumbiza V. M. et al. (2014). <i>Journal of Chemical Technology &amp; Biotechnology</i>, 89(1), 65–72.",
+    about:{fr:"Référence clé : activité anti-bactériophage des EPS de P. purpureum.",en:"Key reference: anti-bacteriophage activity of P. purpureum EPS."}},
+   {cite:{fr:"Rwehumbiza V. M. (2013). Thèse de doctorat, Constructor University.",en:"Rwehumbiza V. M. (2013). Doctoral thesis, Constructor University."},
+    about:{fr:"Métabolites partiellement purifiés testés contre des bactériophages laitiers.",en:"Partly purified metabolites tested against dairy bacteriophages."}},
+   {cite:"Maulina et al. (2025). <i>F1000Research</i>, 14, 1323.",
+    about:{fr:"Revue : extraction, structure et propriétés des EPS sulfatés de P. purpureum.",en:"Review: extraction, structure and properties of the sulfated EPS of P. purpureum."}},
+   {cite:"<i>Microalgae strain Porphyridium purpureum for nutrient reduction in dairy wastewaters.</i> Sustainability, 14(14), 8545.", doi:"10.3390/su14148545",
+    about:{fr:"Croissance de P. purpureum sur effluents laitiers.",en:"Growth of P. purpureum on dairy wastewater."}},
+   {cite:"Hans, Malik &amp; Naik (2021). <i>Bioresource Technology Reports</i>, 13, 100623.",
+    about:{fr:"Activité antivirale des polysaccharides sulfatés d'algues marines.",en:"Antiviral activity of sulfated polysaccharides from seaweeds."}},
+   {cite:"Leon-Vaz et al. (2026). <i>Journal of Environmental Management</i>, 401, 128879.",
+    about:{fr:"Criblage de l'activité antivirale de microalgues.",en:"Screening of the antiviral activity of microalgae."}},
+   {cite:"<i>Extracellular polysaccharide production in indoor mass cultures of Porphyridium sp. in flat plate glass reactors.</i>", doi:"10.1023/A:1008177002226",
+    about:{fr:"Production d'EPS en culture de masse, en réacteurs plans en verre.",en:"EPS production in mass culture, in flat glass reactors."}}
+  ]},
+ {id:"equipe", nav:{fr:"Équipe",en:"Team"}, kick:{fr:"Qui sommes-nous",en:"Who we are"}, team:true,
+  title:{fr:"L'équipe",en:"The team"},
+  body:{fr:"<p>Vous êtes une laiterie, une fromagerie ou une entreprise de biotechnologie ? Nous serions ravis d'échanger avec vous.</p>",en:"<p>Are you a dairy, a cheesemaker or a biotech company? We would love to talk with you.</p>"},
+  outro:{fr:"<p class='thanks'>Merci de votre visite !</p><p>BUT Génie biologique SAB · IUT de Saint-Brieuc</p>",en:"<p class='thanks'>Thanks for visiting!</p><p>BUT Biological Engineering · IUT of Saint-Brieuc</p>"}}
+];
+const SECTIONS = ALL_SECTIONS.filter(s => !s.optional || (s.entries && s.entries.length));
+
+/* ============ RENDU DU TEXTE ============ */
+let lang = "fr";
+if(!/^fr\b/i.test(navigator.language||"fr")) lang="en";   // visiteurs non francophones (poster EN) : anglais par défaut
+try{ const s=localStorage.getItem("eps-lang"); if(s==="en"||s==="fr") lang=s; }catch(e){}
+const T = x => (x && typeof x==="object" && !Array.isArray(x)) ? x[lang] : x;
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const main=document.getElementById("main"), nav=document.getElementById("nav"), rail=document.getElementById("rail");
+const menu=document.getElementById("menu"), menuList=document.getElementById("menuList"), menuBtn=document.getElementById("menuBtn");
+function setMenu(open){ menu.hidden=!open; menuBtn.setAttribute("aria-expanded",open);
+  menuBtn.querySelector(".t").textContent = open ? (lang==="fr"?"Fermer":"Close") : (lang==="fr"?"Sommaire":"Contents");
+  menu.setAttribute("aria-label", lang==="fr"?"Sommaire":"Contents");
+  document.documentElement.style.overflow = open ? "hidden" : ""; }
+menuBtn.addEventListener("click",()=>setMenu(menu.hidden));
+menu.addEventListener("click",e=>{ if(e.target.closest("a")) setMenu(false); });
+addEventListener("keydown",e=>{ if(e.key==="Escape" && !menu.hidden){ setMenu(false); menuBtn.focus(); } });
+
+const tableHTML = tb => `<div class="tabwrap"><table class="tab ${tb.cls||""}"><thead><tr>${T(tb.head).map(h=>`<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${T(tb.rows).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+function render(){
+  document.documentElement.lang=lang;
+  const done=SITE.journal.filter(j=>j.status==="done").length, pct=Math.round(done/SITE.journal.length*100);
+  main.innerHTML = SECTIONS.map((s,i)=>{
+    const side = s.hero ? "" : (i%2 ? "" : " r");
+    let inner = "";
+    if(s.kick) inner+=`<p class="kick"><span class="num">${String(i).padStart(2,"0")}</span>${T(s.kick)}</p>`;
+    if(s.hero) inner+=`<p class="upd"><b></b>${lang==="fr"?"Mis à jour le":"Updated"} ${esc(SITE.updated)}</p>${SITE.news?`<a class="news" href="${esc(SITE.news.href||"#resultats")}">${esc(T(SITE.news.text))}</a>`:""}`;
+    inner += s.hero ? `<h1>${T(s.title)}</h1>` : `<h2>${T(s.title)}</h2>`;
+    if(s.status) inner+=`<span class="st ${s.status}">${T(ST[s.status])}</span>`;
+    if(s.body) inner+=T(s.body);
+    if(s.chips) inner+=`<ul class="chips">${T(s.chips).map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`;
+    if(s.list) inner+=`<ul class="pts">${T(s.list).map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`;
+    if(s.table) inner+=tableHTML(s.table);
+    if(s.entries && s.entries.length) inner+=`<div class="entries">${s.entries.map(e=>`<article class="entry">${e.date?`<p class="date">${esc(e.date)}</p>`:""}<h3>${esc(T(e.title))}</h3>${e.text?`<p>${esc(T(e.text))}</p>`:""}${e.table?tableHTML(e.table):""}${e.img?`<figure class="ph"><img src="${esc(e.img)}" alt="${esc(T(e.alt||e.title))}" loading="lazy">${e.caption?`<figcaption>${esc(T(e.caption))}</figcaption>`:""}</figure>`:""}</article>`).join("")}</div>`;
+    if(s.progress){ const J=SITE.journal, ok=J.filter(j=>j.status==="done"), nx=J.find(j=>j.status!=="done");
+      inner+=`<ul class="tl">${ok.map(j=>`<li class="done"><span class="dot"></span><span>${esc(T(j.what))}<small>${esc(T(j.when))}</small></span><span class="st done">${T(ST.done)}</span></li>`).join("")}${nx?`<li class="plan"><span class="dot"></span><span>${esc(T(nx.what))}<small>${lang==="fr"?"Prochaine étape":"Next step"}</small></span><span class="st plan">${lang==="fr"?"À venir":"Coming up"}</span></li>`:""}</ul><p class="note">${lang==="fr"?"Ce site est mis à jour au fil du projet : revenez voir nos protocoles, schémas et résultats.":"This site is updated as the project goes on: come back for our protocols, diagrams and results."}</p>`; }
+    if(s.refs) inner+=`<ol class="refs">${s.refs.map(r=>`<li>${T(r.cite)}<small>${esc(T(r.about))}${r.doi?` · <a href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">doi:${esc(r.doi)}</a>`:""}</small></li>`).join("")}</ol>`;
+    if(s.journal) inner+=`<p>${lang==="fr"?"Avancement":"Progress"} : ${done}/${SITE.journal.length} ${lang==="fr"?"étapes":"steps"}</p><div class="meter"><b style="width:${pct}%"></b></div>
+      <ul class="tl">${SITE.journal.map(j=>`<li class="${j.status}"><span class="dot"></span><span>${esc(T(j.what))}<small>${esc(T(j.when))}</small></span><span class="st ${j.status}">${T(ST[j.status])}</span></li>`).join("")}</ul>`;
+    if(s.swot) inner+=`<div class="swot">${T(s.swot).map(([h,l],k)=>`<div class="q q${k}"><strong>${esc(h)}</strong><ul>${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div><p class="note">${lang==="fr"?"Issu de notre rapport de 1re période.":"From our first-period report."}</p>`;
+    if(s.team) inner+=`<div class="team">${SITE.team.map(m=>`<div><strong>${esc(m.name)}</strong><span>${esc(T(m.role))}</span></div>`).join("")}</div><p>${esc(T(SITE.tutor))}</p>${SITE.contact?`<p>Contact : <a href="mailto:${esc(SITE.contact)}">${esc(SITE.contact)}</a></p>`:""}`;
+    if(s.photos && s.photos.length) inner+=s.photos.map(p=>`<figure class="ph"><img src="${esc(p.src)}" alt="${esc(T(p.alt)||"")}" loading="lazy">${p.caption?`<figcaption>${esc(T(p.caption))}</figcaption>`:""}</figure>`).join("");
+    if(s.note) inner+=`<p class="note">${T(s.note)}</p>`;
+    if(s.outro) inner+=T(s.outro);
+    if(s.hero) inner+=`<a class="cue" href="#${SECTIONS[1].id}">${lang==="fr"?"Plonger dans le projet ↓":"Dive into the project ↓"}</a>`;
+    return `<section class="step${side}${s.hero?" hero":""}" id="${s.id}">${s.hero?`<div>${inner}</div>`:`<div class="card">${inner}</div>`}</section>`;
+  }).join("");
+  nav.innerHTML = SECTIONS.map(s=>`<a href="#${s.id}">${T(s.nav)}</a>`).join("");
+  menuList.innerHTML = SECTIONS.map((s,i)=>`<li><a href="#${s.id}"><span class="num">${String(i).padStart(2,"0")}</span>${T(s.nav)}</a></li>`).join("");
+  setMenu(!menu.hidden);
+  rail.innerHTML = SECTIONS.map(s=>`<a href="#${s.id}" aria-label="${esc(T(s.nav))}" title="${esc(T(s.nav))}"></a>`).join("");
+  document.getElementById("foot").innerHTML = `<span>${lang==="fr"?"SAÉ 5.01/6.01 · Valorisation des coproduits laitiers par voie biotechnologique · IUT de Saint-Brieuc":"SAÉ 5.01/6.01 · Adding value to dairy by-products through biotechnology · IUT of Saint-Brieuc"}</span><span>${lang==="fr"?"Dernière mise à jour":"Last updated"} : ${esc(SITE.updated)}</span>`;
+  document.getElementById("bFR").setAttribute("aria-pressed",lang==="fr");
+  document.getElementById("bEN").setAttribute("aria-pressed",lang==="en");
+  main.querySelectorAll("img").forEach(im=>im.addEventListener("load",()=>{measure();onScroll();},{once:true}));
+  reveal();
+  measure();
+}
+/* apparition douce des cartes (le texte reste visible si l'animation ne tourne pas) */
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const io = ("IntersectionObserver" in window && !calm) ? new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; io.unobserve(e.target);
+  if(!e.target.animate) return;
+  const a=e.target.animate([{opacity:0,transform:"translateY(28px)"},{opacity:1,transform:"none"}],{duration:900,easing:"cubic-bezier(.2,.7,.2,1)"});
+  setTimeout(()=>{ try{a.finish();}catch(_){} },1300); }),{threshold:.12}) : null;
+function reveal(){ if(io) main.querySelectorAll(".card,.hero>div").forEach(c=>io.observe(c)); }
+function setLang(l){ lang=l; try{localStorage.setItem("eps-lang",l)}catch(e){} render(); onScroll(); }
+document.getElementById("bFR").addEventListener("click",()=>setLang("fr"));
+document.getElementById("bEN").addEventListener("click",()=>setLang("en"));
+
+/* ============ SCROLL ============ */
+let centers=[], prog=0, active=0;
+function measure(){ centers=[...main.querySelectorAll(".step")].map(el=>el.offsetTop+el.offsetHeight/2-innerHeight/2); }
+function onScroll(){
+  const y=scrollY, n=centers.length; if(!n) return;
+  let i=0; while(i<n-1 && y>centers[i+1]) i++;
+  const t = i>=n-1 ? 0 : Math.min(1,Math.max(0,(y-centers[i])/(centers[i+1]-centers[i])));
+  prog = Math.max(0,Math.min(n-1, i+t));
+  const a=Math.round(prog);
+  if(a!==active || !nav.querySelector(".on")){ active=a;
+    nav.querySelectorAll("a").forEach((el,k)=>el.classList.toggle("on",k===a));
+    rail.querySelectorAll("a").forEach((el,k)=>el.classList.toggle("on",k===a));
+    menuList.querySelectorAll("a").forEach((el,k)=>el.classList.toggle("on",k===a)); }
+  const max=document.documentElement.scrollHeight-innerHeight;
+  document.getElementById("bar").style.width=(max>0?y/max*100:0)+"%";
+}
+addEventListener("scroll",onScroll,{passive:true});
+addEventListener("resize",()=>{measure();onScroll();});
+render(); onScroll();
+addEventListener("load",()=>{measure();onScroll();});
+const hideLoad=()=>{const l=document.getElementById("load"); if(!l) return; l.classList.add("off"); setTimeout(()=>l.remove(),900);};
+setTimeout(hideLoad,3000);
+
+/* ============ SCÈNE 3D ============
+   Chaque objet est rattaché à une section par son id (def("id", …)).
+   Une section sans scène laisse simplement l'eau et les particules. */
+try{
+  if(!window.THREE) throw new Error("no three");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const small = () => innerWidth<700;
+  const canvas=document.getElementById("gl");
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,small()?1.35:1.75));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.15;
+  renderer.setClearColor(0x14060d,1);
+  const C=h=>new THREE.Color(h).convertSRGBToLinear();   // couleurs écrites en sRGB, converties pour le rendu physique
+  const scene=new THREE.Scene(), FD=.02;
+  scene.fog=new THREE.FogExp2(0x14060d,FD);              // le brouillard s'applique après l'encodage : même teinte que le fond
+  const cam=new THREE.PerspectiveCamera(50,1,.1,400);
+
+  /* --- textures générées --- */
+  const canvasTex=(w,h,draw)=>{const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);return new THREE.CanvasTexture(c);};
+  const NZ=canvasTex(256,256,(x,n)=>{x.fillStyle="#808080";x.fillRect(0,0,n,n);
+    for(let i=0;i<900;i++){const r=2+Math.random()*n*.06,px=Math.random()*n,py=Math.random()*n,v=Math.random()<.5?0:255;
+      x.fillStyle=`rgba(${v},${v},${v},${.05+Math.random()*.08})`;
+      for(const dx of[-n,0,n])for(const dy of[-n,0,n]){x.beginPath();x.arc(px+dx,py+dy,r,0,7);x.fill();}}});
+  NZ.wrapS=NZ.wrapT=THREE.RepeatWrapping; NZ.repeat.set(2,2);
+  const DOT=canvasTex(64,64,(x)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.35,"rgba(255,255,255,.45)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,64,64);});
+  const SHAFT=canvasTex(64,256,(x)=>{const gy=x.createLinearGradient(0,0,0,256);gy.addColorStop(0,"rgba(255,255,255,1)");gy.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=gy;x.fillRect(0,0,64,256);
+    x.globalCompositeOperation="destination-in";const gx=x.createLinearGradient(0,0,64,0);gx.addColorStop(0,"rgba(0,0,0,0)");gx.addColorStop(.5,"rgba(0,0,0,1)");gx.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gx;x.fillRect(0,0,64,256);});
+  const PAGE=canvasTex(256,362,(x)=>{x.fillStyle="#f5efe8";x.fillRect(0,0,256,362);x.fillStyle="#c4183f";x.fillRect(22,24,150,11);
+    x.fillStyle="#6f5f66";for(let i=0;i<3;i++)x.fillRect(22,46+i*9,212-(i===2?96:0),4);
+    for(let col=0;col<2;col++)for(let i=0;i<24;i++){x.fillStyle="#bdb2b7";x.fillRect(22+col*112,92+i*10.5,100-(Math.random()<.15?38:0),4);}
+    x.fillStyle="#efd2da";x.fillRect(134,170,100,64);x.strokeStyle="#c4183f";x.lineWidth=2;x.beginPath();x.moveTo(140,226);x.lineTo(160,210);x.lineTo(180,214);x.lineTo(200,192);x.lineTo(226,182);x.stroke();});
+  PAGE.encoding=THREE.sRGBEncoding; PAGE.anisotropy=4;
+
+  /* --- fond : dégradé, plus clair vers la surface --- */
+  const sky=(()=>{const R=320,geo=new THREE.SphereGeometry(R,32,24),p=geo.attributes.position,cols=[],up=C(0x2e0b1a),mid=C(0x14060d),dn=C(0x070206),t=new THREE.Color();
+    for(let i=0;i<p.count;i++){const y=p.getY(i)/R; if(y>0) t.copy(mid).lerp(up,Math.pow(y,1.3)); else t.copy(mid).lerp(dn,Math.pow(-y,.8)); cols.push(t.r,t.g,t.b);}
+    geo.setAttribute("color",new THREE.Float32BufferAttribute(cols,3));
+    const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,toneMapped:false,depthWrite:false}));m.renderOrder=-10;scene.add(m);return m;})();
+
+  /* --- environnement pour les reflets (verre, métal, vernis) --- */
+  { const pm=new THREE.PMREMGenerator(renderer), es=new THREE.Scene(), geo=new THREE.SphereGeometry(10,32,16), p=geo.attributes.position, cols=[], t=new THREE.Color(), lo=new THREE.Color(.05,.012,.02), hi=new THREE.Color(.5,.24,.3);
+    for(let i=0;i<p.count;i++){t.copy(lo).lerp(hi,Math.max(0,p.getY(i)/10));cols.push(t.r,t.g,t.b);}
+    geo.setAttribute("color",new THREE.Float32BufferAttribute(cols,3));
+    es.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));
+    const pan=(c,s,x,y,z,w,h)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(s),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m);};
+    pan(0xfff1e0,5,0,9,1,9,5); pan(0xff7096,1.6,-9,1,2,3,7); pan(0xffd6a0,1.8,8,2,-3,3,6); pan(0xffffff,1.1,2,-1,9,5,2);
+    scene.environment=pm.fromScene(es,.02).texture; pm.dispose(); }
+
+  scene.add(new THREE.HemisphereLight(C(0xffc2d2),C(0x1a0410),.45));
+  const sun=new THREE.DirectionalLight(C(0xfff0e0),1.6); sun.position.set(10,30,20); scene.add(sun);
+  const lamp=new THREE.PointLight(C(0xff6a90),1.5,60); scene.add(lamp);
+
+  /* --- matériaux --- */
+  const PM=o=>new THREE.MeshPhysicalMaterial(o);
+  const glass=PM({color:C(0xffffff),roughness:.04,transmission:.96,transparent:true,clearcoat:1,clearcoatRoughness:.03,side:THREE.DoubleSide,depthWrite:false});
+  const red=PM({color:C(0xb3123a),roughness:.42,clearcoat:.5,clearcoatRoughness:.35,bumpMap:NZ,bumpScale:.015,emissive:C(0x2a0008)});
+  const rose=PM({color:C(0xff7a9c),roughness:.35,clearcoat:.7,clearcoatRoughness:.2,emissive:C(0x220010)});
+  const gold=PM({color:C(0xffc93a),roughness:.22,metalness:.75,clearcoat:.4});
+  const yel=PM({color:C(0xffd23f),roughness:.3,clearcoat:.6,emissive:C(0x3a2600)});
+  const steel=new THREE.MeshStandardMaterial({color:C(0xd9d9e0),metalness:1,roughness:.28,side:THREE.DoubleSide});
+  const plastic=PM({color:C(0xf2eeee),roughness:.38,clearcoat:.5,clearcoatRoughness:.25});
+  const cellM=PM({color:0xffffff,roughness:.45,clearcoat:.6,clearcoatRoughness:.3,bumpMap:NZ,bumpScale:.02,emissive:C(0x1a0006)});
+  const CELLS=[0xa0102f,0xc0183f,0x8a0d33,0xb52250,0x7d0a2a,0xd0294f].map(C);
+  // halo « capsule » : lueur sur les bords, transparente au centre (marche aussi en InstancedMesh)
+  const rim=(hex,str=1,pw=2.2)=>new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color(hex)},s:{value:str},pw:{value:pw},fd:{value:FD}},
+    vertexShader:`uniform float fd;varying vec3 vN;varying vec3 vV;varying float vF;
+void main(){vec4 p=vec4(position,1.);vec3 nn=normal;
+#ifdef USE_INSTANCING
+p=instanceMatrix*p;nn=mat3(instanceMatrix)*nn;
+#endif
+vec4 mv=modelViewMatrix*p;vN=normalize(normalMatrix*nn);vV=normalize(-mv.xyz);float d=length(mv.xyz);vF=exp(-fd*fd*d*d);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:`uniform vec3 c;uniform float s;uniform float pw;varying vec3 vN;varying vec3 vV;varying float vF;
+void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),pw);gl_FragColor=vec4(c*f*s*vF,1.);}`,
+    transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
+  // sphère légèrement irrégulière (cellules vivantes, pas des billes)
+  const lumpy=(r,ws,hs,amp,f=2.3)=>{const g=new THREE.SphereGeometry(r,ws,hs),p=g.attributes.position,v=new THREE.Vector3(),o=Math.random()*10;
+    for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const u=v.clone().divideScalar(r);const n=Math.sin(u.x*f*3+o)*Math.sin(u.y*f*3.9+o*.7)*Math.sin(u.z*f*2.7+o*1.3);v.multiplyScalar(1+amp*n);p.setXYZ(i,v.x,v.y,v.z);}return g;};
+  const lathe=(pts,seg=48)=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),seg);
+  // halo lumineux (faux « bloom ») autour des sources de lumière
+  const glow=(hex,size,op=.5)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:DOT,color:C(hex),transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}));s.scale.setScalar(size);return s;};
+
+  const N=SECTIONS.length, GAP=46;
+  const P=[...Array(N)].map((_,i)=>new THREE.Vector3(Math.sin(i*1.3)*6, -i*4, -i*GAP));
+  const anim=[];
+  const def=(id,fn)=>{const i=SECTIONS.findIndex(s=>s.id===id); if(i<0) return; const g=new THREE.Group(); g.position.copy(P[i]); scene.add(g); fn(g,i);};
+
+  /* --- neige marine et bokeh tout le long de la plongée --- */
+  { const mk=(n,size,op,col)=>{const pos=new Float32Array(n*3);
+      for(let k=0;k<n;k++){pos[k*3]=(Math.random()-.5)*90;pos[k*3+1]=(Math.random()-.5)*60-N*2;pos[k*3+2]=20-Math.random()*(N*GAP+40);}
+      const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));
+      const pts=new THREE.Points(g,new THREE.PointsMaterial({map:DOT,color:C(col),size,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(pts);return pts;};
+    const snow=mk(small()?1100:2400,.3,.8,0xffb3c6), bok=mk(small()?70:160,1.8,.14,0xff8fab);
+    anim.push(t=>{snow.position.y=Math.sin(t*.2)*.6;snow.rotation.z=Math.sin(t*.05)*.03;bok.position.y=Math.sin(t*.13)*1.4;bok.position.x=Math.sin(t*.07)*1.5;}); }
+  /* --- rayons de lumière venus de la surface --- */
+  const shafts=new THREE.Group(); scene.add(shafts);
+  { for(let k=0;k<9;k++){const s=new THREE.Mesh(new THREE.PlaneGeometry(2+Math.random()*6,80),new THREE.MeshBasicMaterial({map:SHAFT,color:C(0xff9fb8),transparent:true,opacity:.06,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide}));
+      s.position.set((Math.random()-.5)*70,14,-28-Math.random()*30);s.rotation.z=.18+(Math.random()-.5)*.25;s.userData.o=Math.random()*6;shafts.add(s);}
+    anim.push(t=>shafts.children.forEach(s=>{s.material.opacity=.045+.035*Math.sin(t*.35+s.userData.o);})); }
+
+  /* --- accueil : nuée de cellules, chacune avec sa capsule --- */
+  def("accueil",g=>{ const n=small()?90:170, m=new THREE.InstancedMesh(lumpy(1,32,24,.05),cellM,n), h=new THREE.InstancedMesh(new THREE.SphereGeometry(1,24,16),rim(0xff4d7a,.75,2.6),n), d=new THREE.Object3D(), seeds=[];
+    for(let k=0;k<n;k++){seeds.push([(Math.random()-.5)*38,(Math.random()-.5)*20,(Math.random()-.5)*26,.25+Math.random()*.6,Math.random()*6]);m.setColorAt(k,CELLS[k%CELLS.length].clone().multiplyScalar(.8+Math.random()*.4));}
+    m.instanceColor.needsUpdate=true; g.add(m,h);
+    anim.push(t=>{seeds.forEach((s,k)=>{d.position.set(s[0],s[1]+Math.sin(t*.6+s[4])*.6,s[2]);d.rotation.set(s[4],t*.2+s[4],0);d.scale.setScalar(s[3]);d.updateMatrix();m.setMatrixAt(k,d.matrix);d.scale.setScalar(s[3]*1.5);d.updateMatrix();h.setMatrixAt(k,d.matrix);});
+      m.instanceMatrix.needsUpdate=true;h.instanceMatrix.needsUpdate=true;g.rotation.y=t*.03;}); });
+
+  /* --- lactosérum : meule qui s'égoutte dans une cuve inox --- */
+  def("lactoserum",g=>{
+    const cheese=PM({color:C(0xe9bf55),roughness:.62,clearcoat:.15,bumpMap:NZ,bumpScale:.035,emissive:C(0x1a0e00)});
+    const wheel=new THREE.Mesh(lathe([[0,-.8],[2.3,-.8],[2.55,-.72],[2.66,-.45],[2.7,0],[2.66,.45],[2.55,.72],[2.3,.8],[0,.8]],64),cheese);wheel.position.set(-2.2,3.6,0);wheel.rotation.set(.5,0,.25);g.add(wheel);
+    const vat=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3,3.6,64,1,true),steel);vat.position.set(1.6,-2.4,0);g.add(vat);
+    const lip=new THREE.Mesh(new THREE.TorusGeometry(3.4,.09,10,64),steel);lip.rotation.x=Math.PI/2;lip.position.set(1.6,-.6,0);g.add(lip);
+    const wheyM=PM({color:C(0xd6d47e),roughness:.08,clearcoat:1,clearcoatRoughness:.05,emissive:C(0x141404)});
+    const whey=new THREE.Mesh(new THREE.CylinderGeometry(3.3,2.95,2.6,64),wheyM);whey.position.set(1.6,-2.9,0);g.add(whey);
+    const dg=new THREE.SphereGeometry(.15,14,10), drops=[];
+    for(let k=0;k<24;k++){const d=new THREE.Mesh(dg,wheyM);d.userData={x:-1+Math.random()*3,z:(Math.random()-.5)*2,o:Math.random()};g.add(d);drops.push(d);}
+    anim.push(t=>{drops.forEach(d=>{const f=(t*.45+d.userData.o)%1;d.position.set(d.userData.x+f*1.4,2.4-f*4.4,d.userData.z);d.scale.set(1,1+f*.8,1);});g.rotation.y=Math.sin(t*.25)*.35;whey.scale.y=1+Math.sin(t*1.3)*.01;}); });
+
+  /* --- microalgue : membrane, chloroplaste en étoile, pyrénoïde, capsule d'EPS --- */
+  def("microalgue",g=>{
+    const mem=new THREE.Mesh(lumpy(3.4,64,48,.02,1.3),PM({color:C(0xffb0c4),roughness:.15,transmission:.82,transparent:true,clearcoat:1,clearcoatRoughness:.08,depthWrite:false}));
+    const lobes=[...Array(12)].map(()=>new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize());
+    const sg=new THREE.SphereGeometry(2.9,96,72), sp=sg.attributes.position, v=new THREE.Vector3();
+    for(let i=0;i<sp.count;i++){v.fromBufferAttribute(sp,i).normalize();let s=0;lobes.forEach(L=>{s+=Math.pow(Math.max(0,v.dot(L)),9);});v.multiplyScalar(2.9*(.5+.5*Math.min(1,s)));sp.setXYZ(i,v.x,v.y,v.z);}
+    sg.computeVertexNormals();
+    const chl=new THREE.Mesh(sg,PM({color:C(0xa8123a),roughness:.48,clearcoat:.35,bumpMap:NZ,bumpScale:.03,emissive:C(0x3a0010)}));
+    const pyr=new THREE.Mesh(new THREE.SphereGeometry(.9,40,30),PM({color:C(0xf2b8c8),roughness:.35,clearcoat:.6,emissive:C(0x220812)}));
+    const gran=new THREE.InstancedMesh(new THREE.SphereGeometry(.13,12,8),PM({color:C(0xf6e8dc),roughness:.4,clearcoat:.4}),70), d=new THREE.Object3D();
+    for(let k=0;k<70;k++){d.position.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).setLength(2.5+Math.random()*.7);d.scale.setScalar(.7+Math.random()*.7);d.updateMatrix();gran.setMatrixAt(k,d.matrix);}
+    const caps=new THREE.Mesh(new THREE.SphereGeometry(5.2,64,48),rim(0xff5c86,1.1,2.4));
+    const n=small()?350:700,pos=new Float32Array(n*3);for(let k=0;k<n;k++){v.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).setLength(3.6+Math.pow(Math.random(),1.6)*3.6);pos[k*3]=v.x;pos[k*3+1]=v.y;pos[k*3+2]=v.z;}
+    const fg=new THREE.BufferGeometry();fg.setAttribute("position",new THREE.BufferAttribute(pos,3));
+    const fib=new THREE.Points(fg,new THREE.PointsMaterial({map:DOT,color:C(0xff9fb8),size:.32,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));
+    const inner=new THREE.Group();inner.add(chl,pyr,gran);g.add(inner,mem,caps,fib);
+    anim.push(t=>{inner.rotation.y=t*.15;inner.rotation.x=Math.sin(t*.2)*.15;mem.rotation.y=t*.1;caps.scale.setScalar(1+Math.sin(t*1.2)*.03);fib.rotation.y=-t*.08;fib.rotation.x=t*.03;}); });
+
+  /* --- EPS : anneaux de sucres, groupes sulfate (S jaune + 4 O rouges) --- */
+  def("eps",g=>{ const n=64, pts=[], d=new THREE.Object3D(), ring=new THREE.InstancedMesh(new THREE.TorusGeometry(.4,.12,10,6),rose,n);
+    for(let k=0;k<n;k++){const a=k*.42,y=(k-n/2)*.26;pts.push(new THREE.Vector3(Math.cos(a)*2.6,y,Math.sin(a)*2.6));}
+    pts.forEach((p,k)=>{d.position.copy(p);d.lookAt(p.clone().multiplyScalar(2).setY(p.y));d.rotateY(.6);d.updateMatrix();ring.setMatrixAt(k,d.matrix);});
+    const ns=Math.ceil(n/3), S=new THREE.InstancedMesh(new THREE.SphereGeometry(.24,16,12),yel,ns), O=new THREE.InstancedMesh(new THREE.SphereGeometry(.13,12,8),PM({color:C(0xe0315a),roughness:.3,clearcoat:.7}),ns*4);
+    const tet=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(a=>new THREE.Vector3(...a).normalize().multiplyScalar(.3));
+    for(let k=0,j=0;k<n;k+=3,j++){const p=pts[k].clone().multiplyScalar(1.36).setY(pts[k].y);d.position.copy(p);d.rotation.set(0,0,0);d.scale.setScalar(1);d.updateMatrix();S.setMatrixAt(j,d.matrix);
+      tet.forEach((o,q)=>{d.position.copy(p).add(o);d.updateMatrix();O.setMatrixAt(j*4+q,d.matrix);});}
+    const link=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),240,.07,6,false),PM({color:C(0xffc2d1),roughness:.5,clearcoat:.3}));
+    const bonds=[];for(let k=0;k<n;k+=3){const a=pts[k],b=pts[k].clone().multiplyScalar(1.36).setY(pts[k].y);bonds.push(a,b);}
+    g.add(ring,S,O,link,new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(bonds),new THREE.LineBasicMaterial({color:C(0xffd23f),transparent:true,opacity:.7})));
+    anim.push(t=>{g.rotation.y=t*.3;g.rotation.z=Math.sin(t*.3)*.15;}); });
+
+  /* --- phages : siphophages (tête icosaédrique, longue queue non contractile) tenus à distance de lactocoques --- */
+  def("phages",g=>{ const orb=new THREE.Group(); g.add(orb);
+    const bacM=PM({color:C(0xf3e2b5),roughness:.5,clearcoat:.3,bumpMap:NZ,bumpScale:.012,emissive:C(0x140e00)}), cocG=new THREE.SphereGeometry(.5,28,20);
+    for(let k=0;k<7;k++){const c=new THREE.Group(),n=2+Math.floor(Math.random()*4);for(let j=0;j<n;j++){const s=new THREE.Mesh(cocG,bacM);s.scale.set(1,1.12,1);s.position.y=(j-(n-1)/2)*.98;c.add(s);}
+      c.position.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).setLength(Math.random()*1.9);c.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);g.add(c);}
+    const shield=new THREE.Mesh(new THREE.SphereGeometry(3.7,48,36),rim(0xff6a90,1.1,2.2));g.add(shield);
+    const phM=PM({color:C(0xd8cdea),roughness:.3,metalness:.15,clearcoat:.5,emissive:C(0x0e0818)});
+    const capsid=new THREE.IcosahedronGeometry(.72,0), tailG=lathe([...Array(61)].map((_,j)=>{const y=j/60*3.2;return[.085+.028*Math.max(0,Math.sin(y*28)),y];}),12);
+    const tipG=new THREE.ConeGeometry(.17,.36,12), fibG=new THREE.CylinderGeometry(.018,.018,.6,5), neck=new THREE.CylinderGeometry(.22,.15,.22,12);
+    const phage=()=>{const p=new THREE.Group();
+      const head=new THREE.Mesh(capsid,phM);head.position.z=-.62;head.rotation.set(.3,.5,0);p.add(head);
+      const nk=new THREE.Mesh(neck,phM);nk.rotation.x=Math.PI/2;nk.position.z=0;p.add(nk);
+      const tail=new THREE.Mesh(tailG,phM);tail.rotation.x=Math.PI/2;p.add(tail);
+      const tip=new THREE.Mesh(tipG,phM);tip.rotation.x=Math.PI/2;tip.position.z=3.35;p.add(tip);
+      for(let j=0;j<3;j++){const a=j/3*Math.PI*2,f=new THREE.Mesh(fibG,phM);f.position.set(Math.cos(a)*.12,Math.sin(a)*.12,3.6);f.rotation.set(Math.PI/2+Math.sin(a)*.5,0,Math.cos(a)*.5);p.add(f);}
+      return p;};
+    const phs=[];for(let k=0;k<10;k++){const p=phage(),u=Math.acos(2*Math.random()-1),w=Math.random()*Math.PI*2;p.position.setFromSphericalCoords(8,u,w);p.userData.o=Math.random()*6;p.scale.setScalar(.8);orb.add(p);phs.push(p);}
+    g.updateMatrixWorld(true);phs.forEach(p=>p.lookAt(g.position));
+    anim.push(t=>{phs.forEach(p=>p.position.setLength(7.2+Math.abs(Math.sin(t*1.1+p.userData.o))*1.4));orb.rotation.y=t*.12;shield.scale.setScalar(1+Math.sin(t*1.5)*.025);g.rotation.x=Math.sin(t*.2)*.2;}); });
+
+  /* --- objectifs : anneaux dorés et cellules en orbite --- */
+  def("objectifs",g=>{
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(5,.13,16,160),gold); g.add(ring);
+    const ring2=new THREE.Mesh(new THREE.TorusGeometry(6.4,.05,10,160),rose); g.add(ring2);
+    const orb=new THREE.Group(), cg=lumpy(1,32,24,.05); for(let k=0;k<8;k++){const c=new THREE.Mesh(cg,red);const a=k/8*Math.PI*2;c.position.set(Math.cos(a)*5,Math.sin(a)*5,0);c.scale.setScalar(.55);orb.add(c);} g.add(orb);
+    anim.push(t=>{ring.rotation.x=t*.4;ring2.rotation.y=t*.3;orb.rotation.z=t*.25;g.rotation.y=Math.sin(t*.2)*.4;}); });
+
+  /* --- littérature : lumière (irradiance), cristaux de sel (NaCl), cellules --- */
+  def("litterature",g=>{
+    const lampD=new THREE.Mesh(new THREE.CircleGeometry(2.2,48),new THREE.MeshBasicMaterial({color:C(0xfff4d6).multiplyScalar(2.2),toneMapped:true}));lampD.position.y=6;lampD.rotation.x=Math.PI/2;g.add(lampD);
+    const lg=glow(0xfff0d0,11,.5);lg.position.y=5.8;g.add(lg);
+    const housing=new THREE.Mesh(new THREE.CylinderGeometry(2.45,2.45,.35,48,1,true),steel);housing.position.y=6.1;g.add(housing);
+    const beam=new THREE.Mesh(new THREE.CylinderGeometry(2.2,5.5,10,48,1,true),new THREE.MeshBasicMaterial({map:SHAFT,color:C(0xfff0d0),transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));beam.position.y=1;g.add(beam);
+    const cry=PM({color:C(0xffffff),roughness:.06,transmission:.9,transparent:true,clearcoat:1,depthWrite:false});
+    for(let k=0;k<11;k++){const s=.45+Math.random()*1.1,b=new THREE.Mesh(new THREE.BoxGeometry(s,s,s),cry);b.position.set((Math.random()-.5)*9,-3.6+Math.random()*1.4,(Math.random()-.5)*4);b.rotation.set(Math.random()*.6,Math.random()*3,Math.random()*.6);g.add(b);}
+    const cells=[], cg=lumpy(1,32,24,.05);
+    for(let k=0;k<14;k++){const c=new THREE.Mesh(cg,red);c.position.set((Math.random()-.5)*5,(Math.random()-.5)*3,(Math.random()-.5)*3);c.scale.setScalar(.3+Math.random()*.3);c.userData.o=Math.random()*6;g.add(c);cells.push(c);}
+    anim.push(t=>{cells.forEach(c=>{c.position.y+=Math.sin(t+c.userData.o)*.004;c.rotation.y=t*.3+c.userData.o;});beam.material.opacity=.18+Math.sin(t*1.4)*.04;g.rotation.y=Math.sin(t*.22)*.35;}); });
+
+  /* --- culture : photobioréacteurs, le lactosérum rougit avec la croissance --- */
+  def("culture",g=>{ const cols=5, bub=[], c0=C(0xdcd98c), c1=C(0xb3123a), tubeG=new THREE.CylinderGeometry(.9,.9,9,40,1,true);
+    for(let k=0;k<cols;k++){const x=(k-(cols-1)/2)*2.6, c=c0.clone().lerp(c1,k/(cols-1));
+      const tube=new THREE.Mesh(tubeG,glass);tube.position.x=x;g.add(tube);
+      const liq=new THREE.Mesh(new THREE.CylinderGeometry(.82,.82,7.6,40),PM({color:c,roughness:.12,clearcoat:1,clearcoatRoughness:.05,emissive:c.clone().multiplyScalar(.12)}));liq.position.set(x,-.6,0);g.add(liq);
+      const cap=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.4,40),steel);cap.position.set(x,4.6,0);g.add(cap);
+      const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1.6,8),plastic);pipe.position.set(x+.4,5.5,0);g.add(pipe);
+      const n=36,pos=new Float32Array(n*3);for(let j=0;j<n;j++){pos[j*3]=x+(Math.random()-.5)*1.2;pos[j*3+1]=Math.random()*7.4-4.4;pos[j*3+2]=(Math.random()-.5)*1.2;}
+      const bg=new THREE.BufferGeometry();bg.setAttribute("position",new THREE.BufferAttribute(pos,3));
+      g.add(new THREE.Points(bg,new THREE.PointsMaterial({map:DOT,color:0xffffff,size:.22,transparent:true,opacity:.9,depthWrite:false})));bub.push(bg);}
+    const base=new THREE.Mesh(new THREE.BoxGeometry(14,.5,3),PM({color:C(0x3a1a26),roughness:.55,clearcoat:.3}));base.position.y=-4.7;g.add(base);
+    const panel=new THREE.Mesh(new THREE.BoxGeometry(14,8,.2),new THREE.MeshBasicMaterial({color:C(0xffe9c8).multiplyScalar(.75)}));panel.position.set(0,0,-2.4);g.add(panel);
+    for(let k=0;k<3;k++){const s=glow(0xffe2b8,11,.28);s.position.set((k-1)*5,0,-2.2);g.add(s);}
+    const frame=new THREE.Mesh(new THREE.BoxGeometry(14.4,8.4,.15),steel);frame.position.set(0,0,-2.55);g.add(frame);
+    anim.push((t,dt)=>{bub.forEach(bg=>{const a=bg.attributes.position.array;for(let j=1;j<a.length;j+=3){a[j]+=dt*1.6;if(a[j]>3)a[j]=-4.4;}bg.attributes.position.needsUpdate=true;});g.rotation.y=Math.sin(t*.2)*.25;}); });
+
+  /* --- extraction : erlenmeyer et centrifugeuse à angle fixe (culot rouge, surnageant clair) --- */
+  def("extraction",g=>{
+    const erl=new THREE.Mesh(lathe([[0,0],[1.8,0],[1.8,.15],[.55,2.6],[.55,3.8],[.66,3.9]]),glass);erl.position.set(-4,-2,0);erl.scale.setScalar(1.3);g.add(erl);
+    const liq=new THREE.Mesh(lathe([[0,.02],[1.72,.02],[1.72,.14],[1.12,1.3],[0,1.3]]),PM({color:C(0xc81a48),roughness:.1,clearcoat:1,emissive:C(0x2a0010)}));liq.position.copy(erl.position);liq.scale.setScalar(1.3);g.add(liq);
+    const body=new THREE.Mesh(lathe([[0,0],[2.7,0],[2.9,.2],[2.9,1.4],[2.6,1.6],[2.2,1.6],[2.2,1.2],[0,1.2]],64),plastic);body.position.set(3.6,-2.6,0);g.add(body);
+    const bowl=new THREE.Mesh(new THREE.CircleGeometry(2.2,48),new THREE.MeshStandardMaterial({color:C(0x2a2a30),metalness:.6,roughness:.4}));bowl.rotation.x=-Math.PI/2;bowl.position.set(3.6,-1.39,0);g.add(bowl);
+    const lid=new THREE.Mesh(new THREE.SphereGeometry(2.3,48,16,0,Math.PI*2,0,Math.PI/2.6),glass);lid.position.set(3.6,-1.1,-1.9);lid.rotation.x=-1.1;g.add(lid);
+    const rotor=new THREE.Group();rotor.position.set(3.6,-1.2,0);
+    rotor.add(new THREE.Mesh(new THREE.CylinderGeometry(1.9,1.2,.7,40),new THREE.MeshStandardMaterial({color:C(0xb8bcc6),metalness:1,roughness:.22})));
+    const tubeG=new THREE.CylinderGeometry(.2,.2,1.3,16,1,true), tipG=new THREE.ConeGeometry(.2,.35,16,1,true), supG=new THREE.CylinderGeometry(.17,.17,.95,16), pelG=new THREE.ConeGeometry(.17,.3,16);
+    const supM=PM({color:C(0xf4c8d2),roughness:.1,clearcoat:1}), pelM=PM({color:C(0x8a0d2e),roughness:.5});
+    for(let k=0;k<6;k++){const h=new THREE.Group();h.rotation.y=k/6*Math.PI*2;const tb=new THREE.Group();tb.position.set(1.45,.7,0);tb.rotation.z=.6;
+      const w=new THREE.Mesh(tubeG,glass);tb.add(w);const tp=new THREE.Mesh(tipG,glass);tp.rotation.x=Math.PI;tp.position.y=-.82;tb.add(tp);
+      const s=new THREE.Mesh(supG,supM);s.position.y=-.1;tb.add(s);const pe=new THREE.Mesh(pelG,pelM);pe.rotation.x=Math.PI;pe.position.y=-.78;tb.add(pe);
+      const cp=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.18,16),PM({color:C(k%2?0xffd23f:0xe0315a),roughness:.35,clearcoat:.5}));cp.position.y=.72;tb.add(cp);
+      h.add(tb);rotor.add(h);}
+    g.add(rotor);
+    anim.push(t=>{rotor.rotation.y=t*(reduce?.5:5);g.rotation.y=Math.sin(t*.25)*.3;}); });
+
+  /* --- analyses : boîtes de Petri, tapis bactérien et plages de lyse de moins en moins nombreuses --- */
+  def("analyses",g=>{ const plaques=[26,15,8,3,0], dishes=[], agarM=PM({color:C(0xd9b77a),roughness:.45,clearcoat:.4,clearcoatRoughness:.3,bumpMap:NZ,bumpScale:.006,emissive:C(0x120a00)}), holeM=PM({color:C(0x2a0c14),roughness:.08,clearcoat:1});
+    const wallG=new THREE.CylinderGeometry(1.3,1.3,.3,48,1,true), baseG=new THREE.CircleGeometry(1.3,48), agarG=new THREE.CylinderGeometry(1.24,1.24,.14,48), lidG=new THREE.CylinderGeometry(1.36,1.36,.2,48);
+    plaques.forEach((n,k)=>{const d=new THREE.Group();d.position.x=(k-2)*3;
+      d.add(new THREE.Mesh(wallG,glass));const b=new THREE.Mesh(baseG,glass);b.rotation.x=-Math.PI/2;b.position.y=-.15;d.add(b);
+      const agar=new THREE.Mesh(agarG,agarM);agar.position.y=-.06;d.add(agar);
+      for(let j=0;j<n;j++){const r=Math.sqrt(Math.random())*1.05,a=Math.random()*Math.PI*2,h=new THREE.Mesh(new THREE.CircleGeometry(.06+Math.random()*.08,18),holeM);h.rotation.x=-Math.PI/2;h.position.set(Math.cos(a)*r,.013,Math.sin(a)*r);d.add(h);}
+      const lid=new THREE.Mesh(lidG,glass);lid.position.y=.9;d.add(lid);d.userData.lid=lid;
+      g.add(d);dishes.push(d);});
+    g.rotation.x=.75;
+    anim.push(t=>{dishes.forEach((d,k)=>{d.position.y=Math.sin(t*1.1+k*.7)*.2;d.userData.lid.position.y=.9+Math.sin(t*.9+k)*.25;});g.rotation.y=Math.sin(t*.25)*.3;}); });
+
+  /* --- innovation : cinq brevets en anneau, et une place libre qui brille (l'action anti-phage) --- */
+  def("innovation",g=>{ const PAT=canvasTex(256,362,(x)=>{x.fillStyle="#eef0f4";x.fillRect(0,0,256,362);x.fillStyle="#3a4a6a";x.fillRect(0,0,256,40);
+      x.fillStyle="#cfd6e4";x.fillRect(18,12,120,14);x.strokeStyle="#3a4a6a";x.lineWidth=3;x.beginPath();x.arc(212,92,26,0,7);x.stroke();x.beginPath();x.arc(212,92,18,0,7);x.stroke();
+      x.fillStyle="#5c6478";for(let i=0;i<3;i++)x.fillRect(18,64+i*10,150-(i===2?60:0),5);
+      x.fillStyle="#b7bcc8";for(let i=0;i<22;i++)x.fillRect(18,140+i*9.5,220-(Math.random()<.2?70:0),4);});
+    PAT.encoding=THREE.sRGBEncoding; PAT.anisotropy=4;
+    const pg=new THREE.PlaneGeometry(2.3,3.25), pm=new THREE.MeshStandardMaterial({map:PAT,roughness:.75,side:THREE.DoubleSide}), ring=new THREE.Group(), docs=[];
+    for(let k=0;k<6;k++){const a=k/6*Math.PI*2,h=new THREE.Group();h.position.set(Math.sin(a)*4.6,0,Math.cos(a)*4.6);h.rotation.y=a;
+      if(k<5){const d=new THREE.Mesh(pg,pm);d.userData.o=k;h.add(d);docs.push(d);}
+      else{const fr=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.3,3.25,.02)),new THREE.LineBasicMaterial({color:C(0xffd23f)}));h.add(fr);
+        const fill=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:C(0xffd23f),transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));h.add(fill);
+        const gl=glow(0xffd23f,6,.55);h.add(gl);anim.push(t=>{fill.material.opacity=.08+.08*(1+Math.sin(t*2))/2;gl.material.opacity=.35+.25*Math.sin(t*2);});}
+      ring.add(h);}
+    g.add(ring); g.rotation.x=.12;
+    anim.push(t=>{ring.rotation.y=t*.18;docs.forEach(d=>{d.position.y=Math.sin(t*.9+d.userData.o)*.15;});}); });
+
+  /* --- applications : pots de yaourt et fromages protégés --- */
+  def("applications",g=>{ const items=[], potG=lathe([[0,0],[.56,0],[.6,.05],[.76,1.32],[.84,1.36],[.84,1.42],[0,1.42]],40), lidG=new THREE.CylinderGeometry(.85,.85,.04,40);
+    const wheelG=lathe([[0,-.3],[.9,-.3],[.98,-.25],[1.02,0],[.98,.25],[.9,.3],[0,.3]],48), cheese=PM({color:C(0xe9bf55),roughness:.6,bumpMap:NZ,bumpScale:.03,clearcoat:.15}), halo=rim(0xff6a90,.8,2.6), hg=new THREE.SphereGeometry(1.4,24,16);
+    const foils=[PM({color:C(0xe0315a),metalness:.9,roughness:.32}),PM({color:C(0xffd23f),metalness:.9,roughness:.32})];
+    for(let k=0;k<12;k++){const it=new THREE.Group();
+      if(k%3===2) it.add(new THREE.Mesh(wheelG,cheese));
+      else{const p=new THREE.Mesh(potG,plastic);p.position.y=-.71;it.add(p);const l=new THREE.Mesh(lidG,foils[k%2]);l.position.y=.73;it.add(l);}
+      it.add(new THREE.Mesh(hg,halo));
+      it.position.set((Math.random()-.5)*14,(Math.random()-.5)*7,(Math.random()-.5)*7);it.rotation.set(Math.random()*.8,Math.random()*3,Math.random()*.6);it.userData.s=Math.random()*6;g.add(it);items.push(it);}
+    anim.push(t=>{items.forEach(c=>{c.rotation.y+=.004;c.position.y+=Math.sin(t+c.userData.s)*.004;});g.rotation.y=t*.06;}); });
+
+  /* --- SWOT : quatre blocs vernis --- */
+  def("swot",g=>{ const cols=[0xffd23f,0x6a4a58,0xff7a9c,0xc4183f], bl=[];
+    cols.forEach((c,k)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(2.8,2.8,2.8),PM({color:C(c),roughness:.3,clearcoat:1,clearcoatRoughness:.1,emissive:C(c).multiplyScalar(.08)}));b.position.set(k%2?1.8:-1.8,k<2?1.8:-1.8,0);b.userData.o=k;g.add(b);bl.push(b);});
+    anim.push(t=>{bl.forEach(b=>{b.rotation.x=Math.sin(t*.5+b.userData.o)*.3;b.rotation.y=t*.3+b.userData.o;});g.rotation.z=Math.sin(t*.2)*.2;}); });
+
+  /* --- bibliographie : articles qui tournent en spirale --- */
+  def("biblio",g=>{ const pg=new THREE.PlaneGeometry(2.1,2.97,12,1), pp=pg.attributes.position;
+    for(let i=0;i<pp.count;i++){const x=pp.getX(i);pp.setZ(i,.18*Math.cos(x/2.1*Math.PI));} pg.computeVertexNormals();
+    const pm=new THREE.MeshStandardMaterial({map:PAGE,roughness:.8,side:THREE.DoubleSide}), pages=[];
+    for(let k=0;k<18;k++){const p=new THREE.Mesh(pg,pm),a=k*.7,r=4.6;p.position.set(Math.cos(a)*r,(k-9)*.48,Math.sin(a)*r);p.lookAt(0,p.position.y,0);p.rotateY(Math.PI);p.rotateZ((Math.random()-.5)*.3);p.userData.o=Math.random()*6;g.add(p);pages.push(p);}
+    const core=new THREE.Mesh(new THREE.IcosahedronGeometry(1,2),gold);g.add(core);
+    anim.push(t=>{g.rotation.y=t*.15;pages.forEach(p=>{p.position.y+=Math.sin(t*.8+p.userData.o)*.003;});core.rotation.x=t*.4;core.rotation.y=t*.3;}); });
+
+  /* --- protocoles : schéma de manip en quatre étapes reliées (culture → centrifugation → extraction → test) --- */
+  def("protocoles",g=>{ const cols=[0xdcd98c,0xc81a48,0xf4c8d2,0xffd23f], nodes=[];
+    cols.forEach((c,k)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.4,.5),PM({color:C(c),roughness:.3,clearcoat:1,clearcoatRoughness:.1,emissive:C(c).multiplyScalar(.06)}));b.position.set((k-1.5)*3.4,k%2?-.8:.8,0);g.add(b);nodes.push(b);
+      if(k){const a=nodes[k-1].position,p=b.position,len=a.distanceTo(p)-2.2,t=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,len,8),steel);t.position.copy(a.clone().lerp(p,.5));t.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),p.clone().sub(a).normalize());g.add(t);}});
+    anim.push(t=>{nodes.forEach((b,k)=>{b.rotation.y=Math.sin(t*.6+k)*.25;b.position.z=Math.sin(t*.8+k)*.2;});g.rotation.y=Math.sin(t*.2)*.3;}); });
+
+  /* --- résultats : histogramme en verre --- */
+  def("resultats",g=>{ const bars=[], bg=new THREE.BoxGeometry(1.1,1,1.1), eg=new THREE.EdgesGeometry(bg), em=new THREE.LineBasicMaterial({color:C(0xff8fab),transparent:true,opacity:.6});
+    for(let k=0;k<6;k++){const b=new THREE.Mesh(bg,glass);b.position.set((k-2.5)*1.7,0,0);b.add(new THREE.LineSegments(eg,em));g.add(b);bars.push(b);}
+    const axis=new THREE.Mesh(new THREE.BoxGeometry(11.5,.08,.08),rose);axis.position.y=-2.5;g.add(axis);
+    anim.push(t=>{bars.forEach((b,k)=>{const h=2+Math.sin(t*.8+k)*1.2+k*.3;b.scale.y=h;b.position.y=-2.5+h/2;});g.rotation.y=Math.sin(t*.25)*.4;}); });
+
+  /* --- avancement : frise lumineuse (étapes faites en jaune) --- */
+  def("avancement",g=>{ const J=SITE.journal, w=12, nodes=[];
+    const line=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,w,8),steel);line.rotation.z=Math.PI/2;g.add(line);
+    J.forEach((j,k)=>{const col=j.status==="done"?0xffd23f:j.status==="plan"?0xe0315a:0x5a3a48;
+      const m=new THREE.Mesh(new THREE.SphereGeometry(j.status==="done"?.6:.45,32,24),PM({color:C(col),roughness:.25,clearcoat:1,emissive:C(j.status==="done"?0x8a6a00:j.status==="plan"?0x40000f:0x000000)}));
+      m.position.set(-w/2+k*(w/(J.length-1)),0,0);m.userData.s=j.status;g.add(m);nodes.push(m);
+      if(j.status==="done"){const h=new THREE.Mesh(new THREE.SphereGeometry(1.1,24,16),rim(0xffd23f,.9,2));m.add(h);}});
+    anim.push(t=>{nodes.forEach((m,k)=>{if(m.userData.s==="done")m.scale.setScalar(1+Math.sin(t*2)*.12);m.position.y=Math.sin(t*.8+k*.7)*.35;});g.rotation.x=Math.sin(t*.2)*.2;g.rotation.y=Math.sin(t*.15)*.35;}); });
+
+  /* --- équipe : une « molécule » de membres --- */
+  def("equipe",g=>{ const n=SITE.team.length, pts=[], halo=rim(0xff6a90,.9,2.4);
+    for(let k=0;k<n;k++){const a=k/n*Math.PI*2+Math.PI/2,p=new THREE.Vector3(Math.cos(a)*3.4,Math.sin(a)*3.4,(k%2?1:-1)*1.2);pts.push(p);const m=new THREE.Mesh(lumpy(1,48,36,.03),k%2?red:rose);m.position.copy(p);g.add(m);
+      const h=new THREE.Mesh(new THREE.SphereGeometry(1.5,24,16),halo);h.position.copy(p);g.add(h);}
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),90,.05,8,true),gold));
+    const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.8,1),gold);g.add(core);g.add(glow(0xffc93a,5,.45));
+    anim.push(t=>{g.rotation.y=t*.25;g.rotation.x=Math.sin(t*.3)*.3;core.rotation.x=t;}); });
+
+  /* --- caméra : l'objet se place du côté opposé à la carte --- */
+  const camFor=i=>{const s=SECTIONS[i], sm=small(), side = s.hero?0:(i%2?1:-1); // -1 carte à droite → objet à gauche
+    const shift = sm?0:side*7.5, lift = sm?3.2:0, dist = sm?24:19;
+    return {pos:P[i].clone().add(new THREE.Vector3(-shift,lift+1.2,dist)), look:P[i].clone().add(new THREE.Vector3(-shift,lift,0))};};
+  const cur={pos:camFor(0).pos.clone(),look:camFor(0).look.clone()};
+  const mouse={x:0,y:0};
+  addEventListener("pointermove",e=>{mouse.x=e.clientX/innerWidth-.5;mouse.y=e.clientY/innerHeight-.5;},{passive:true});
+  // taille : la toile garde la hauteur « grande » du téléphone, donc pas de saut quand la barre d'adresse se cache
+  let lastW=0,lastH=0;
+  const size=(force)=>{const w=innerWidth,h=canvas.clientHeight||innerHeight;
+    if(force!==true && w===lastW && Math.abs(h-lastH)<lastH*.15) return; lastW=w;lastH=h;
+    renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();};
+  size(true); addEventListener("resize",size);
+  // qualité adaptative : si l'appareil peine (< ~38 images/s), on baisse la résolution par paliers
+  let pr=renderer.getPixelRatio(), qAcc=0, qN=0; const prMin=small()?.7:1;
+  const quality=raw=>{ if(raw>.25) return; qAcc+=raw; qN++; if(qAcc<2) return;
+    const ms=qAcc/qN*1000; qAcc=0; qN=0;
+    if(ms>26 && pr>prMin){ pr=Math.max(prMin,+(pr-.2).toFixed(2)); renderer.setPixelRatio(pr); size(true); } };
+  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+  const clock=new THREE.Clock(); let T0=0;
+  const tick=()=>{
+    const raw=clock.getDelta(), dt=Math.min(raw,.05); T0+= reduce?dt*.25:dt; quality(raw);
+    const i=Math.floor(prog), f=ease(prog-i), a=camFor(i), b=camFor(Math.min(N-1,i+1));
+    const tp=a.pos.clone().lerp(b.pos,f), tl=a.look.clone().lerp(b.look,f);
+    tp.y+=Math.sin(f*Math.PI)*3; // petite courbe de plongée entre deux stations
+    tp.x+=mouse.x*1.6; tp.y-=mouse.y*1.2;
+    const k=reduce?1:1-Math.pow(.02,dt);
+    cur.pos.lerp(tp,k); cur.look.lerp(tl,k);
+    cam.position.copy(cur.pos); cam.lookAt(cur.look); cam.rotateZ(Math.sin(f*Math.PI)*.05*(i%2?1:-1)); lamp.position.copy(cur.pos).add(new THREE.Vector3(0,4,-6));
+    sky.position.copy(cam.position); shafts.position.copy(cam.position);
+    anim.forEach(fn=>fn(T0,dt));
+    renderer.render(scene,cam);
+    if(!tick.shown){ tick.shown=true; setTimeout(hideLoad,250); }
+    requestAnimationFrame(tick);
+  };
+  tick();
+}catch(err){ console.error(err); hideLoad(); document.body.classList.add("nogl"); document.getElementById("gl").style.display="none"; }
+}
+</script>
+</body>
+</html>
