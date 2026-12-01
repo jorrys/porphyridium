@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: rigorous but welcoming — a student team showing its lab story to a teacher and to dairy companies.
+/* VOICE: rigorous but welcoming — a student team presenting its lab story to fellow students and teachers at the IUT.
    IDEA: a dive into the microscope field — the scroll swims from a cell swarm to molecules, glassware and assays.
    PICTURE: one continuous Three.js scene; each chapter is a station the camera travels to.
    COLOUR and TYPE: Lactalchimie charter — deep marine ink #04171d, teal for culture/lab, plum for the molecule, sand for the by-product;
@@ -93,6 +93,30 @@ footer ol{columns:2 360px;column-gap:32px;margin:10px 0 18px;padding-left:20px}f
 @media(max-width:1440px){nav.scroll{display:none}.lang{margin-left:auto}}
 @media(max-width:700px){.step,.step.r{justify-content:center;align-items:flex-end;padding:44vh 14px 40px}.hero{padding-top:40vh}.rail{display:none}.card{padding:22px}.team,.swot,.ab{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cmp div{grid-template-columns:96px minmax(0,1fr) 48px}.tb td:first-child{white-space:normal}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ===== v4 : trame visuelle ===== */
+:root{--acc:var(--teal)}
+body{background:radial-gradient(90% 60% at 80% 0%,#0b3d4a 0%,#04171d 60%) fixed}
+#hud{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(130% 120% at 50% 45%,transparent 52%,rgba(1,8,11,.6) 100%)}
+#hud i{position:absolute;width:26px;height:26px;border:2px solid rgba(60,192,207,.45)}
+#hud .c1{left:16px;top:64px;border-right:0;border-bottom:0}#hud .c2{right:16px;top:64px;border-left:0;border-bottom:0}
+#hud .c3{left:16px;bottom:16px;border-right:0;border-top:0}#hud .c4{right:16px;bottom:16px;border-left:0;border-top:0}
+#hudt{position:absolute;left:52px;bottom:18px;font:600 11px/1 Inter,sans-serif;letter-spacing:.16em;color:rgba(155,183,189,.85)}
+.card{position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(160deg,rgba(9,44,55,.86),rgba(4,22,29,.86));border:1px solid rgba(160,220,230,.2)}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--acc),transparent 85%)}
+.card::after{content:attr(data-n);position:absolute;right:20px;top:10px;font:700 58px/1 "Space Grotesk",sans-serif;color:var(--acc);opacity:.1;pointer-events:none}
+.kick{color:var(--acc)}
+h2{background:none}
+.card h2::after{content:"";display:block;width:44px;height:3px;border-radius:3px;background:var(--acc);margin-top:10px}
+.chips li{background:rgba(255,255,255,.05)}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}.rv.in{opacity:1;transform:none}
+.askb{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:99px;background:var(--plum);color:#2a0f24;font:600 14px Inter,sans-serif;text-decoration:none;margin-left:auto;flex:none}
+.askb .sm{display:none}.lang{margin-left:0}
+.ask{border:1px solid var(--plum);border-radius:16px;padding:14px 16px;background:rgba(207,134,187,.1);margin:14px 0}
+.ask b{display:block;font:700 18px "Space Grotesk",sans-serif;color:var(--plum);margin-bottom:4px}.ask p{margin:0 0 10px}.ask p.mute{color:var(--mute);margin:0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:99px;background:var(--plum);color:#2a0f24;font-weight:600;text-decoration:none}
+@media(max-width:700px){.askb .lg{display:none}.askb .sm{display:inline}.askb{padding:0 14px}#hudt,#hud i{display:none}.card::after{font-size:44px}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
 </style>
 </head>
 <body>
@@ -101,10 +125,12 @@ footer ol{columns:2 360px;column-gap:32px;margin:10px 0 18px;padding-left:20px}f
 <header>
   <a class="brand" href="#accueil">Lactalchimie <i>P. purpureum</i></a>
   <nav class="scroll" id="nav"></nav>
+  <a class="askb" id="askb" href="#equipe"></a>
   <div class="lang" role="group" aria-label="Langue / Language">
     <button id="bFR" aria-pressed="true">FR</button><button id="bEN" aria-pressed="false">EN</button>
   </div>
 </header>
+<div id="hud" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><div id="hudt"></div></div>
 <div class="rail" id="rail"></div>
 <main id="main"><noscript><section class="step"><div class="card"><h2>Valorisation de la scotta par Porphyridium purpureum</h2><p>Activez JavaScript pour voir le site.</p></div></section></noscript></main>
 <footer id="foot"></footer>
@@ -124,6 +150,8 @@ const SITE = {
   ],
   tutor: {fr:"Encadrante : Christine Pissavin", en:"Supervisor: Christine Pissavin"},
   contact: "",
+  formUrl: "", // lien du formulaire Google (questions des élèves) : à renseigner
+
   journal: [
     {when:{fr:"Période 1",en:"Period 1"}, what:{fr:"Rapport : contexte, bibliographie, veille technologique, SMART et SWOT",en:"Report: context, literature, technology watch, SMART and SWOT"}, status:"done"},
     {when:{fr:"Période 2",en:"Period 2"}, what:{fr:"Choix du concept : EPS de Porphyridium purpureum cultivée sur scotta",en:"Concept chosen: EPS from Porphyridium purpureum grown on scotta"}, status:"done"},
@@ -149,8 +177,8 @@ const SECTIONS = [
   title:{fr:"Un effluent volumineux et très chargé",en:"A large and heavily loaded effluent"},
   body:{fr:"<p>La scotta, c'est ce qui reste après la fabrication de la ricotta : plus de 90 % du lactosérum d'origine. Aujourd'hui c'est un coût de traitement — et précisément la matière première de notre procédé.</p>",
         en:"<p>Scotta is what is left after ricotta production: over 90 % of the original whey. Today it is a cost to treat — and precisely the raw material of our process.</p>"},
-  extra:{fr:"<div class='stats'><div><b>35–50 g·L⁻¹</b><span>lactose (plus de 70 % de la DCO)</span></div><div><b>≈ 80 g·L⁻¹</b><span>DCO</span></div><div><b>≈ 50 g·L⁻¹</b><span>DBO</span></div><div><b>3 à 6</b><span>pH</span></div><div><b>0,15–0,22 %</b><span>protéines (très faible)</span></div></div><div class='cmp'><div><span>Eaux usées domestiques</span><i class='a' style='width:1%;min-width:4px'></i><b>× 1</b></div><div><span>Scotta</span><i class='b' style='width:100%'></i><b>≈ × 100</b></div><small>Charge organique (DCO), échelle linéaire.</small></div>",
-         en:"<div class='stats'><div><b>35–50 g·L⁻¹</b><span>lactose (over 70 % of the COD)</span></div><div><b>≈ 80 g·L⁻¹</b><span>COD</span></div><div><b>≈ 50 g·L⁻¹</b><span>BOD</span></div><div><b>3 to 6</b><span>pH</span></div><div><b>0.15–0.22 %</b><span>protein (very low)</span></div></div><div class='cmp'><div><span>Domestic wastewater</span><i class='a' style='width:1%;min-width:4px'></i><b>× 1</b></div><div><span>Scotta</span><i class='b' style='width:100%'></i><b>≈ × 100</b></div><small>Organic load (COD), linear scale.</small></div>"},
+  extra:{fr:"<div class='stats'><div><b>35–50 g·L⁻¹</b><span>lactose (plus de 70 % de la DCO)</span></div><div><b>80 g·L⁻¹</b><span>DCO</span></div><div><b>50 g·L⁻¹</b><span>DBO</span></div><div><b>3 à 6</b><span>pH</span></div><div><b>0,15–0,22 %</b><span>protéines (très faible)</span></div></div><div class='cmp'><div><span>Eaux usées domestiques</span><i class='a' style='width:1%;min-width:4px'></i><b>× 1</b></div><div><span>Scotta</span><i class='b' style='width:100%'></i><b>× 100</b></div><small>Charge organique (DCO), échelle linéaire.</small></div>",
+         en:"<div class='stats'><div><b>35–50 g·L⁻¹</b><span>lactose (over 70 % of the COD)</span></div><div><b>80 g·L⁻¹</b><span>COD</span></div><div><b>50 g·L⁻¹</b><span>BOD</span></div><div><b>3 to 6</b><span>pH</span></div><div><b>0.15–0.22 %</b><span>protein (very low)</span></div></div><div class='cmp'><div><span>Domestic wastewater</span><i class='a' style='width:1%;min-width:4px'></i><b>× 1</b></div><div><span>Scotta</span><i class='b' style='width:100%'></i><b>× 100</b></div><small>Organic load (COD), linear scale.</small></div>"},
   note:{fr:"DCO : demande chimique en oxygène. DBO : demande biologique en oxygène. La scène montre des molécules de lactose.",en:"COD: chemical oxygen demand. BOD: biochemical oxygen demand. The scene shows lactose molecules."}},
 
  {id:"phages", nav:{fr:"Les phages",en:"Phages"}, kick:{fr:"1 · Contexte — verrou n°2",en:"1 · Background — bottleneck 2"},
@@ -161,15 +189,15 @@ const SECTIONS = [
 
  {id:"boucle", nav:{fr:"La boucle",en:"The loop"}, kick:{fr:"2 · Une boucle fermée",en:"2 · A closed loop"},
   title:{fr:"Du coproduit aux molécules d'intérêt, et retour à la laiterie",en:"From by-product to molecules of interest, and back to the dairy"},
-  ol:true, list:{fr:["<b>Laiterie</b> : fabrication du fromage, puis de la ricotta","<b>Scotta</b> : lactose 35–50 g·L⁻¹, DCO ≈ 80 g·L⁻¹, à traiter","<b>Culture de <em>P. purpureum</em></b> : le lactose est utilisé en bioréacteur","<b>EPS sulfatés sécrétés</b> : extraits, caractérisés, testés contre le phage"],
-        en:["<b>Dairy</b>: cheese making, then ricotta","<b>Scotta</b>: lactose 35–50 g·L⁻¹, COD ≈ 80 g·L⁻¹, to treat","<b><em>P. purpureum</em> culture</b>: lactose used in a bioreactor","<b>Sulfated EPS secreted</b>: extracted, characterised, tested against the phage"]},
+  ol:true, list:{fr:["<b>Laiterie</b> : fabrication du fromage, puis de la ricotta","<b>Scotta</b> : lactose 35–50 g·L⁻¹, DCO = 80 g·L⁻¹, à traiter","<b>Culture de <em>P. purpureum</em></b> : le lactose est utilisé en bioréacteur","<b>EPS sulfatés sécrétés</b> : extraits, caractérisés, testés contre le phage"],
+        en:["<b>Dairy</b>: cheese making, then ricotta","<b>Scotta</b>: lactose 35–50 g·L⁻¹, COD = 80 g·L⁻¹, to treat","<b><em>P. purpureum</em> culture</b>: lactose used in a bioreactor","<b>Sulfated EPS secreted</b>: extracted, characterised, tested against the phage"]},
   body:{fr:"<p>Deux bénéfices dans une seule boucle : l'effluent est dépollué, et les molécules produites reviennent sécuriser la fermentation.</p>",en:"<p>Two benefits in a single loop: the effluent is cleaned up and the molecules produced come back to secure the fermentation.</p>"}},
 
  {id:"microalgue", nav:{fr:"La microalgue",en:"The microalga"}, kick:{fr:"L'organisme",en:"The organism"},
   title:{fr:"Une cellule rouge enveloppée de sucres",en:"A red cell wrapped in sugars"},
   body:{fr:"<p><em>Porphyridium purpureum</em> est une microalgue rouge unicellulaire marine, présente en Bretagne. Sa couleur vient d'un pigment, la phycoérythrine, porté par un chloroplaste en étoile.</p><p>La cellule sécrète une gaine de polysaccharides sulfatés (EPS) qui pourrait avoir un effet sur les bactériophages.</p>",
         en:"<p><em>Porphyridium purpureum</em> is a single-celled marine red microalga found in Brittany. Its colour comes from a pigment, phycoerythrin, carried by a star-shaped chloroplast.</p><p>The cell secretes a sheath of sulfated polysaccharides (EPS) that may have an effect on bacteriophages.</p>"},
-  chips:{fr:["Unicellulaire","Algue rouge (Rhodophyta)","Eau salée","Phycoérythrine","≈ 5–10 µm"],en:["Single-celled","Red alga (Rhodophyta)","Salt water","Phycoerythrin","≈ 5–10 µm"]},
+  chips:{fr:["Unicellulaire","Algue rouge (Rhodophyta)","Eau salée","Phycoérythrine","5–10 µm"],en:["Single-celled","Red alga (Rhodophyta)","Salt water","Phycoerythrin","5–10 µm"]},
   note:{fr:"Schéma d'après la structure connue de la cellule (chloroplaste, pyrénoïde, noyau, gaine d'EPS). Proportions indicatives.",en:"Diagram based on the known cell structure (chloroplast, pyrenoid, nucleus, EPS sheath). Proportions are indicative."}},
 
  {id:"eps", nav:{fr:"Les EPS",en:"EPS"}, kick:{fr:"La molécule",en:"The molecule"},
@@ -207,8 +235,8 @@ const SECTIONS = [
 
  {id:"analyses", nav:{fr:"Analyses",en:"Analyses"}, kick:{fr:"5 · Ce que l'on mesure, ce que l'on attend",en:"5 · What we measure, what we expect"}, status:"plan", wide:true,
   title:{fr:"Six mesures pour juger le procédé",en:"Six measurements to judge the process"},
-  extra:{fr:"<table class='tb'><tr><th>Mesure</th><th>Méthode</th><th>Ce que cela montre</th></tr><tr><td>Croissance</td><td>DO 750 nm + comptage cellulaire</td><td>la scotta soutient la croissance</td></tr><tr><td>Lactose résiduel</td><td>dosage enzymatique ou HPLC</td><td>assimilation directe du lactose</td></tr><tr><td>DCO</td><td>méthode normalisée</td><td>dépollution effective</td></tr><tr><td>EPS</td><td>précipitation à l'éthanol, phénol–sulfurique</td><td>rendement de la molécule cible</td></tr><tr><td>Sulfatation</td><td>FT-IR (S=O ≈ 1250, C–O–S ≈ 820 cm⁻¹)</td><td>qualité des EPS</td></tr><tr><td>Activité anti-phage</td><td>test des plages de lyse, titre en UFP·mL⁻¹</td><td>preuve de concept</td></tr></table>",
-         en:"<table class='tb'><tr><th>Measurement</th><th>Method</th><th>What it shows</th></tr><tr><td>Growth</td><td>OD 750 nm + cell counting</td><td>scotta sustains growth</td></tr><tr><td>Residual lactose</td><td>enzymatic assay or HPLC</td><td>direct lactose assimilation</td></tr><tr><td>COD</td><td>standard method</td><td>effective depollution</td></tr><tr><td>EPS</td><td>ethanol precipitation, phenol–sulfuric</td><td>yield of the target molecule</td></tr><tr><td>Sulfation</td><td>FT-IR (S=O ≈ 1250, C–O–S ≈ 820 cm⁻¹)</td><td>EPS quality</td></tr><tr><td>Anti-phage activity</td><td>plaque assay, titre in PFU·mL⁻¹</td><td>proof of concept</td></tr></table>"},
+  extra:{fr:"<table class='tb'><tr><th>Mesure</th><th>Méthode</th><th>Ce que cela montre</th></tr><tr><td>Croissance</td><td>DO 750 nm + comptage cellulaire</td><td>la scotta soutient la croissance</td></tr><tr><td>Lactose résiduel</td><td>dosage enzymatique ou HPLC</td><td>assimilation directe du lactose</td></tr><tr><td>DCO</td><td>méthode normalisée</td><td>dépollution effective</td></tr><tr><td>EPS</td><td>précipitation à l'éthanol, phénol–sulfurique</td><td>rendement de la molécule cible</td></tr><tr><td>Sulfatation</td><td>FT-IR (S=O : 1250 cm⁻¹, C–O–S : 820 cm⁻¹)</td><td>qualité des EPS</td></tr><tr><td>Activité anti-phage</td><td>test des plages de lyse, titre en UFP·mL⁻¹</td><td>preuve de concept</td></tr></table>",
+         en:"<table class='tb'><tr><th>Measurement</th><th>Method</th><th>What it shows</th></tr><tr><td>Growth</td><td>OD 750 nm + cell counting</td><td>scotta sustains growth</td></tr><tr><td>Residual lactose</td><td>enzymatic assay or HPLC</td><td>direct lactose assimilation</td></tr><tr><td>COD</td><td>standard method</td><td>effective depollution</td></tr><tr><td>EPS</td><td>ethanol precipitation, phenol–sulfuric</td><td>yield of the target molecule</td></tr><tr><td>Sulfation</td><td>FT-IR (S=O : 1250 cm⁻¹, C–O–S : 820 cm⁻¹)</td><td>EPS quality</td></tr><tr><td>Anti-phage activity</td><td>plaque assay, titre in PFU·mL⁻¹</td><td>proof of concept</td></tr></table>"},
   note:{fr:"Le spectre de la scène est un schéma : seules les positions des deux bandes de sulfatation (S=O, C–O–S) viennent de l'affiche. La forme du reste est illustrative.",en:"The spectrum in the scene is a sketch: only the positions of the two sulfation bands (S=O, C–O–S) come from the poster. The rest of the shape is illustrative."}},
 
  {id:"antiphage", nav:{fr:"Test anti-phage",en:"Anti-phage test"}, kick:{fr:"Étape 4 · avril",en:"Step 4 · April"}, status:"plan",
@@ -225,10 +253,11 @@ const SECTIONS = [
          en:"<div class='lit'><div class='row'><b>Biomass (g·L⁻¹)</b><div class='pair'><i class='p1' style='width:26%'></i><i class='p2' style='width:100%'></i><span>0.44 at start → 1.70 at day 7</span></div></div><div class='row'><b>EPS (g·L⁻¹)</b><div class='pair'><i class='e1' style='width:49%'></i><i class='e2' style='width:62%'></i><span>0.84 at start → 1.05 at day 7</span></div></div></div><div class='stats'><div><b>87–100 %</b><span>lactose removed</span></div><div><b>68–92 %</b><span>COD reduced</span></div><div><b>7 days</b><span>of culture</span></div></div>"},
   note:{fr:"Ce sont des valeurs publiées, pas nos mesures. Activité antivirale des EPS de <em>P. purpureum</em> montrée en limitant la lyse de <em>S. thermophilus</em> par un bactériophage (Rwehumbiza et al., 2014).",en:"These are published values, not our measurements. Antiviral activity of <em>P. purpureum</em> EPS was shown by minimising bacteriophage lysis of <em>S. thermophilus</em> (Rwehumbiza et al., 2014)."}},
 
- {id:"applications", nav:{fr:"Applications",en:"Applications"}, kick:{fr:"Retour à la laiterie",en:"Back to the dairy"},
-  title:{fr:"Ce que cela pourrait apporter aux laiteries",en:"What it could bring to dairies"},
-  body:{fr:"<p>Si les EPS bloquent l'adsorption du phage, la fermentation va jusqu'au bout.</p>",en:"<p>If the EPS block phage adsorption, the fermentation runs to completion.</p>"},
-  list:{fr:["Protéger les ferments lactiques contre les phages en fromagerie et en yaourterie","Transformer la scotta en ressource au lieu d'un déchet","Réduire la charge organique des effluents laitiers","Valoriser la biomasse d'algue restante","Cadre réglementaire à étudier avant tout usage alimentaire"],en:["Protect lactic starters against phages in cheese and yoghurt making","Turn scotta into a resource instead of waste","Lower the organic load of dairy effluents","Find a use for the leftover algal biomass","Regulations to study before any food use"]},
+ {id:"applications", nav:{fr:"À retenir",en:"Takeaways"}, kick:{fr:"Pour conclure",en:"To wrap up"},
+  title:{fr:"Ce qu'il faut retenir",en:"Key takeaways"},
+  body:{fr:"<p>Cinq idées à garder en tête de notre projet.</p>",en:"<p>Five ideas to keep in mind from our project.</p>"},
+  list:{fr:["Un coproduit peut devenir une ressource : la scotta sert de milieu de culture à la microalgue","Les bactériophages sont une cause majeure d'échec des fermentations laitières, sans traitement curatif","Notre hypothèse : les EPS sulfatés masquent le récepteur et empêchent le phage de s'adsorber","Une démarche en quatre temps : culture, extraction, caractérisation, test anti-phage","Aucun résultat pour l'instant : c'est justement ce que notre plan d'expériences doit établir"],
+        en:["A by-product can become a resource: scotta serves as culture medium for the microalga","Bacteriophages are a major cause of dairy fermentation failure, with no curative treatment","Our hypothesis: sulfated EPS mask the receptor and stop the phage from adsorbing","A four-step approach: culture, extraction, characterisation, anti-phage test","No results yet: that is exactly what our experimental plan has to establish"]},
   note:{fr:"Veille brevets : nous n'avons trouvé aucun brevet sur l'action des EPS contre les phages.",en:"Patent search: we found no patent on the action of EPS against phages."}},
 
  {id:"swot", nav:{fr:"Atouts et risques",en:"Strengths and risks"}, kick:{fr:"Notre analyse",en:"Our analysis"},
@@ -243,8 +272,14 @@ const SECTIONS = [
 
  {id:"equipe", nav:{fr:"Équipe",en:"Team"}, kick:{fr:"Qui sommes-nous",en:"Who we are"}, team:true,
   title:{fr:"L'équipe Lactalchimie",en:"Team Lactalchimie"},
-  body:{fr:"<p>Vous êtes une laiterie, une fromagerie ou une entreprise de biotechnologie ? Nous serions ravis d'échanger avec vous.</p>",en:"<p>Are you a dairy, a cheesemaker or a biotech company? We would love to talk with you.</p>"}}
+  body:{fr:"<p>Trois étudiants de BUT 3 Génie biologique, un même sujet : la scotta, une microalgue et des phages.</p>",en:"<p>Three third-year Biological Engineering students, one topic: scotta, a microalga and phages.</p>"}}
 ];
+
+const META = {accueil:["teal","Cellulaire","Cellular"],scotta:["sand","Moléculaire","Molecular"],phages:["plum","Viral","Viral"],boucle:["teal","Procédé","Process"],
+  microalgue:["plum","Cellulaire","Cellular"],eps:["plum","Moléculaire","Molecular"],action:["plum","Moléculaire","Molecular"],objectifs:["teal","Culture","Culture"],
+  culture:["teal","Paillasse","Bench"],extraction:["teal","Paillasse","Bench"],analyses:["teal","Instrument","Instrument"],antiphage:["plum","Boîtes de Petri","Petri dishes"],
+  resultats:["sand","Données","Data"],applications:["sand","Produit laitier","Dairy product"],swot:["sand","Analyse","Analysis"],journal:["teal","Suivi","Tracking"],equipe:["plum","Équipe","Team"]};
+SECTIONS.forEach(s=>{const m=META[s.id]||META.accueil;s.acc=m[0];s.lvl={fr:m[1],en:m[2]};});
 
 const REFS = [
  "Rwehumbiza V.M. et al. (2014) J. Chem. Technol. Biotechnol. 89:65–72",
@@ -266,6 +301,9 @@ const T = x => (x && typeof x==="object" && !Array.isArray(x)) ? x[lang] : x;
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const main=document.getElementById("main"), nav=document.getElementById("nav"), rail=document.getElementById("rail");
 let onLang=()=>{};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("in");}),{threshold:.08});
+function setHud(){const s=SECTIONS[active]||SECTIONS[0],p=n=>String(n).padStart(2,"0");
+  document.getElementById("hudt").textContent=(lang==="fr"?"ÉTAPE ":"STEP ")+p(active+1)+" / "+p(SECTIONS.length)+" · "+(lang==="fr"?"NIVEAU : ":"LEVEL: ")+T(s.lvl).toUpperCase();}
 
 function render(){
   document.documentElement.lang=lang;
@@ -283,14 +321,16 @@ function render(){
       <ul class="tl">${SITE.journal.map(j=>`<li class="${j.status}"><span class="dot"></span><span>${esc(T(j.what))}<small>${esc(T(j.when))}</small></span><span class="st ${j.status}">${T(ST[j.status])}</span></li>`).join("")}</ul>`;
     if(s.swot) inner+=`<div class="swot">${T(s.swot).map(([h,l],k)=>`<div class="q q${k}"><strong>${esc(h)}</strong><ul>${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div>`;
     if(s.extra) inner+=T(s.extra);
-    if(s.team) inner+=`<div class="team">${SITE.team.map(m=>`<div><strong>${esc(m.name)}</strong><span>${esc(T(m.role))}</span></div>`).join("")}</div><p>${esc(T(SITE.tutor))}</p>${SITE.contact?`<p>Contact : ${esc(SITE.contact)}</p>`:""}`;
+    if(s.team) inner+=`<div class="ask" id="ask"><b>${lang==="fr"?"Une question ?":"A question?"}</b><p>${lang==="fr"?"Posez-la-nous : sur la microalgue, les phages ou notre plan d'expériences. Aucune question n'est trop simple.":"Ask us anything about the microalga, the phages or our experimental plan. No question is too simple."}</p>${SITE.formUrl?`<a class="btn" href="${esc(SITE.formUrl)}" target="_blank" rel="noopener">${lang==="fr"?"Poser ma question →":"Ask my question →"}</a>`:`<p class="mute">${lang==="fr"?"Posez-la-nous directement à la fin de la présentation.":"Ask us directly at the end of the presentation."}</p>`}</div><div class="team">${SITE.team.map(m=>`<div><strong>${esc(m.name)}</strong><span>${esc(T(m.role))}</span></div>`).join("")}</div><p>${esc(T(SITE.tutor))}</p>${SITE.contact?`<p>Contact : ${esc(SITE.contact)}</p>`:""}`;
     if(s.note) inner+=`<p class="note">${T(s.note)}</p>`;
     if(s.hero) inner+=`<a class="cue" href="#${SECTIONS[1].id}">${lang==="fr"?"Plonger dans le projet ↓":"Dive into the project ↓"}</a>`;
-    return `<section class="step${side}${s.hero?" hero":""}" id="${s.id}">${s.hero?`<div>${inner}</div>`:`<div class="card${s.wide?" wide":""}">${inner}</div>`}</section>`;
+    return `<section class="step${side}${s.hero?" hero":""}" id="${s.id}">${s.hero?`<div>${inner}</div>`:`<div class="card${s.wide?" wide":""}" style="--acc:var(--${s.acc})" data-n="${String(i+1).padStart(2,"0")}">${inner}</div>`}</section>`;
   }).join("");
   nav.innerHTML = SECTIONS.map(s=>`<a href="#${s.id}">${T(s.nav)}</a>`).join("");
   rail.innerHTML = SECTIONS.map(s=>`<a href="#${s.id}" aria-label="${esc(T(s.nav))}" title="${esc(T(s.nav))}"></a>`).join("");
   document.getElementById("foot").innerHTML = `<details><summary>${lang==="fr"?"Références":"References"}</summary><ol>${REFS.map(r=>`<li>${esc(r)}</li>`).join("")}</ol></details><div class="row"><span>${lang==="fr"?"SAÉ 5.01/6.01 · Valorisation des coproduits laitiers par voie biotechnologique · IUT de Saint-Brieuc":"SAÉ 5.01/6.01 · Biotechnological valorisation of dairy by-products · IUT of Saint-Brieuc"}</span><span>${lang==="fr"?"Dernière mise à jour":"Last updated"} : ${esc(SITE.updated)}</span></div>`;
+  document.getElementById("askb").innerHTML=`<span class="lg">${lang==="fr"?"Une question ?":"A question?"}</span><span class="sm">?</span>`;
+  main.querySelectorAll(".card,.hero>div").forEach(el=>{el.classList.add("rv");io.observe(el);});
   document.getElementById("bFR").setAttribute("aria-pressed",lang==="fr");
   document.getElementById("bEN").setAttribute("aria-pressed",lang==="en");
   measure();
@@ -310,7 +350,7 @@ function onScroll(){
   const a=Math.round(prog);
   if(a!==active || !nav.querySelector(".on")){ active=a;
     nav.querySelectorAll("a").forEach((el,k)=>el.classList.toggle("on",k===a));
-    rail.querySelectorAll("a").forEach((el,k)=>el.classList.toggle("on",k===a)); }
+    rail.querySelectorAll("a").forEach((el,k)=>el.classList.toggle("on",k===a)); setHud(); }
   const max=document.documentElement.scrollHeight-innerHeight;
   document.getElementById("bar").style.width=(max>0?y/max*100:0)+"%";
 }
@@ -334,6 +374,8 @@ try{
   scene.add(new THREE.HemisphereLight(0xcdeef2,0x04171d,.95));
   const sun=new THREE.DirectionalLight(0xfff6ea,1.15); sun.position.set(10,30,20); scene.add(sun);
   const lamp=new THREE.PointLight(0x7fe0ea,1.2,60); scene.add(lamp);
+  const rim=new THREE.DirectionalLight(0x6fd3e0,.55); rim.position.set(-18,6,-22); scene.add(rim);
+  const fill=new THREE.DirectionalLight(0xe9b4d8,.28); fill.position.set(12,-14,10); scene.add(fill);
 
   const N=SECTIONS.length, GAP=46;
   const P=[...Array(N)].map((_,i)=>new THREE.Vector3(Math.sin(i*1.3)*6, -i*4, -i*GAP));
@@ -341,7 +383,7 @@ try{
   const Y=V(0,1,0), Z=V(0,0,1);
   const anim=[]; const labs=[];
   const at=(g,i)=>{g.position.copy(P[i]);g.userData.st=i;scene.add(g);return g;};
-  const sMat=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5,metalness:0},o||{}));
+  const sMat=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5,metalness:0,envMapIntensity:.8},o||{}));
   const rnd=(a,b)=>a+Math.random()*(b-a);
 
   /* --- matériaux : verre et cellules translucides (fresnel) --- */
@@ -438,6 +480,14 @@ try{
     const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));
     const pts=new THREE.Points(g,new THREE.PointsMaterial({color:0x9fe3ec,size:.32,map:dotTex,transparent:true,opacity:.5,depthWrite:false}));
     scene.add(pts);anim.push(t=>{pts.rotation.z=Math.sin(t*.05)*.03;pts.position.y=Math.sin(t*.2)*.6;}); }
+
+  /* --- rayons de lumière (immersion) --- */
+  { const c=document.createElement("canvas");c.width=64;c.height=256;const x=c.getContext("2d"),g=x.createLinearGradient(0,0,64,0);
+    g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.5,"rgba(255,255,255,.9)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,64,256);x.globalCompositeOperation="destination-in";const vg=x.createLinearGradient(0,0,0,256);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(.25,"rgba(0,0,0,1)");vg.addColorStop(.6,"rgba(0,0,0,.6)");vg.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=vg;x.fillRect(0,0,64,256);
+    const tex=new THREE.CanvasTexture(c),grp=new THREE.Group();
+    for(let k=0;k<6;k++){const m=new THREE.Mesh(new THREE.PlaneGeometry(rnd(3,7),70),new THREE.MeshBasicMaterial({map:tex,color:0x7fe0ea,transparent:true,opacity:.05,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide}));
+      m.position.set(rnd(-24,24),24,rnd(-48,-16));m.rotation.z=rnd(-.35,-.12);m.userData.ph=rnd(0,6);grp.add(m);}
+    scene.add(grp);anim.push(t=>{grp.position.copy(cam.position);grp.children.forEach(m=>{m.material.opacity=.045+.025*Math.sin(t*.35+m.userData.ph);});}); }
 
   /* --- briques réutilisables --- */
   function starGeo(r,arms,sharp){const g=new THREE.SphereGeometry(1,64,48),p=g.attributes.position,v=new THREE.Vector3(),ax=[];
@@ -684,14 +734,14 @@ try{
     lab(g,"Centrifugation : cellules et surnageant","Centrifugation: cells and supernatant",3.7,-4.3,0,7.2,"#3cc0cf");
     anim.push(t=>{rot.rotation.y=t*(reduce?.4:9);fib.rotation.y=t*.3;fib.position.y=-1.9+Math.sin(t*.8)*.08;g.rotation.y=Math.sin(t*.2)*.22;g.rotation.x=.08;}); }
 
-  // 10 — analyses : spectre FT-IR schématique (bandes de sulfatation S=O ≈ 1250, C–O–S ≈ 820 cm⁻¹)
+  // 10 — analyses : spectre FT-IR schématique (bandes de sulfatation S=O : 1250, C–O–S : 820 cm⁻¹)
   { const g=at(new THREE.Group(),10),W=11;g.position.x-=1.2;const X=w=>-W/2+(4000-w)/3400*W,gs=(w,c,A,s)=>A*Math.exp(-Math.pow((w-c)/s,2));
     const ab=w=>.06+gs(w,3400,.5,420)+gs(w,2920,.18,90)+gs(w,1630,.5,75)+gs(w,1410,.26,55)+gs(w,1250,.72,42)+gs(w,1070,.88,85)+gs(w,820,.46,26);
     const pts=[];for(let k=0;k<=360;k++){const w=4000-k/360*3400;pts.push(V(X(w),ab(w)*5.2-3,0));}
     g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),500,.08,8,false),sMat(0x3cc0cf,{emissive:0x0e5360,roughness:.3})));
     const panel=new THREE.Mesh(new THREE.BoxGeometry(13.4,7.6,.12),sMat(0x0a2b34,{transparent:true,opacity:.55,roughness:.7}));panel.position.set(0,.5,-.3);g.add(panel);
     const ax=sMat(0x9bb7bd,{roughness:.6});const a1=new THREE.Mesh(new THREE.BoxGeometry(W+.4,.05,.05),ax);a1.position.set(0,-3.1,0);g.add(a1);const a2=new THREE.Mesh(new THREE.BoxGeometry(.05,6.8,.05),ax);a2.position.set(-W/2-.2,.3,0);g.add(a2);
-    [[1250,"S=O ≈ 1250"],[820,"C–O–S ≈ 820"]].forEach(b=>{const x=X(b[0]);const m=new THREE.Mesh(new THREE.BoxGeometry(.04,6,.04),sMat(0xe6cd96,{transparent:true,opacity:.7,emissive:0x6a5a20}));m.position.set(x,0,0);g.add(m);
+    [[1250,"S=O 1250"],[820,"C–O–S 820"]].forEach(b=>{const x=X(b[0]);const m=new THREE.Mesh(new THREE.BoxGeometry(.04,6,.04),sMat(0xe6cd96,{transparent:true,opacity:.7,emissive:0x6a5a20}));m.position.set(x,0,0);g.add(m);
       lab(g,b[1]+" cm⁻¹",b[1]+" cm⁻¹",x,4.3,0,4.2,"#e6cd96");});
     [4000,3000,2000,1000].forEach(w=>lab(g,String(w),String(w),X(w),-3.7,0,1.3,"#9bb7bd",.7));
     lab(g,"Nombre d'onde (cm⁻¹)","Wavenumber (cm⁻¹)",0,-4.7,0,5.2,"#9bb7bd");lab(g,"Absorbance","Absorbance",-6.6,4.0,0,2.9,"#9bb7bd");
