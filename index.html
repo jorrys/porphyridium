@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lactalchimie · Porphyridium purpureum</title>
+<meta name="description" content="De la scotta à une molécule qui protège les ferments : projet SAÉ 5.01/6.01 de l'équipe Lactalchimie (IUT de Saint-Brieuc) sur les exopolysaccharides de Porphyridium purpureum.">
+<meta name="theme-color" content="#04171d">
+<meta property="og:title" content="Lactalchimie · Porphyridium purpureum">
+<meta property="og:description" content="Dépolluer la scotta et produire des exopolysaccharides anti-phage avec une microalgue rouge.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2304171d'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23cf86bb' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23d8345f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -742,9 +748,9 @@ try{
     const panel=new THREE.Mesh(new THREE.BoxGeometry(13.4,7.6,.12),sMat(0x0a2b34,{transparent:true,opacity:.55,roughness:.7}));panel.position.set(0,.5,-.3);g.add(panel);
     const ax=sMat(0x9bb7bd,{roughness:.6});const a1=new THREE.Mesh(new THREE.BoxGeometry(W+.4,.05,.05),ax);a1.position.set(0,-3.1,0);g.add(a1);const a2=new THREE.Mesh(new THREE.BoxGeometry(.05,6.8,.05),ax);a2.position.set(-W/2-.2,.3,0);g.add(a2);
     [[1250,"S=O 1250"],[820,"C–O–S 820"]].forEach(b=>{const x=X(b[0]);const m=new THREE.Mesh(new THREE.BoxGeometry(.04,6,.04),sMat(0xe6cd96,{transparent:true,opacity:.7,emissive:0x6a5a20}));m.position.set(x,0,0);g.add(m);
-      lab(g,b[1]+" cm⁻¹",b[1]+" cm⁻¹",x,4.3,0,4.2,"#e6cd96");});
+      lab(g,b[1]+" cm⁻¹",b[1]+" cm⁻¹",x+(b[0]>1000?-1.45:1.45),3.8,0,3.5,"#e6cd96");});
     [4000,3000,2000,1000].forEach(w=>lab(g,String(w),String(w),X(w),-3.7,0,1.3,"#9bb7bd",.7));
-    lab(g,"Nombre d'onde (cm⁻¹)","Wavenumber (cm⁻¹)",0,-4.7,0,5.2,"#9bb7bd");lab(g,"Absorbance","Absorbance",-6.6,4.0,0,2.9,"#9bb7bd");
+    lab(g,"Nombre d'onde (cm⁻¹)","Wavenumber (cm⁻¹)",0,-4.7,0,5.2,"#9bb7bd");lab(g,"Absorbance","Absorbance",-4.4,3.9,0,2.6,"#9bb7bd");
     anim.push(t=>{g.rotation.y=Math.sin(t*.2)*.3;g.rotation.x=Math.sin(t*.15)*.06;}); }
 
   // 11 — test anti-phage : boîtes de Petri, tapis bactérien et plages de lyse
